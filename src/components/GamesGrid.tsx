@@ -20,7 +20,7 @@ const GamesGrid = () => {
             lg: 3,
             xl: 4,
           }}
-          spacing={30}
+          spacing={3}
           padding="20px"
         >
           {isLoading &&
