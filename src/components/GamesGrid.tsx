@@ -15,9 +15,9 @@ const GamesGrid = () => {
             sm: 1,
             md: 2,
             lg: 3,
-            xl: 5,
+            xl: 4,
           }}
-          spacing={10}
+          spacing={30}
           padding="20px"
         >
           {games.map((game) => (
