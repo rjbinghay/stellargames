@@ -33,7 +33,11 @@ const GamePlatform = ({ platform }: Prop) => {
     <HStack marginY={2}>
       <>
         {platform.map((platform) => (
-          <Icon as={iconMap[platform.slug]} color="grey"></Icon>
+          <Icon
+            as={iconMap[platform.slug]}
+            color="grey"
+            key={platform.id}
+          ></Icon>
         ))}
       </>
     </HStack>

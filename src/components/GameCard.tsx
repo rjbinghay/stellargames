@@ -10,7 +10,7 @@ interface Prop {
 const GameCard = ({ game }: Prop) => {
   return (
     <>
-      <Card borderRadius={10} overflow="hidden">
+      <Card borderRadius={10} overflow="hidden" width="300px">
         <Image src={game.background_image} />
         <CardBody>
           <Heading fontSize="xl">{game.name}</Heading>
