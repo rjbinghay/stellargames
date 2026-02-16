@@ -1,4 +1,5 @@
 import {
+  Button,
   HStack,
   Image,
   List,
@@ -6,11 +7,15 @@ import {
   Skeleton,
   Text,
 } from "@chakra-ui/react";
-import useGenres from "../hooks/useGenres";
+import useGenres, { Genre } from "../hooks/useGenres";
 
-const GenreList = () => {
+interface Props {
+  onSelectGenre: (genre: Genre) => void;
+  selectedGenre: Genre | null;
+}
+
+const GenreList = ({ selectedGenre, onSelectGenre }: Props) => {
   const { data, isLoading } = useGenres();
-  //   const skeletons = [1, 2, 3, 4, 5, 6, 7, 8, 10, 11];
 
   const skeletons: number[] = Array.from({ length: 50 }, (_, i) => i + 1);
 
@@ -32,7 +37,14 @@ const GenreList = () => {
                 borderRadius={8}
                 src={val.image_background}
               />
-              <Text fontSize="xl">{val.name}</Text>
+              <Button
+                onClick={() => onSelectGenre(val)}
+                variant="link"
+                fontSize="xl"
+                fontWeight={val.id === selectedGenre?.id ? "bold" : "normal"}
+              >
+                {val.name}
+              </Button>
             </HStack>
           </ListItem>
         ))}
