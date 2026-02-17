@@ -1,5 +1,6 @@
 import {
   Button,
+  Heading,
   HStack,
   Image,
   List,
@@ -8,6 +9,7 @@ import {
   Text,
 } from "@chakra-ui/react";
 import useGenres, { Genre } from "../hooks/useGenres";
+import getCroppedImageUrl from "../services/image-url";
 
 interface Props {
   onSelectGenre: (genre: Genre) => void;
@@ -21,6 +23,10 @@ const GenreList = ({ selectedGenre, onSelectGenre }: Props) => {
 
   return (
     <>
+      <Heading fontSize="3xl" marginBottom={3} marginTop={2}>
+        Genres
+      </Heading>
+
       <List>
         {isLoading &&
           skeletons.map((skel) => (
@@ -35,13 +41,16 @@ const GenreList = ({ selectedGenre, onSelectGenre }: Props) => {
               <Image
                 boxSize="32px"
                 borderRadius={8}
-                src={val.image_background}
+                src={getCroppedImageUrl(val.image_background)}
+                objectFit="cover"
               />
               <Button
                 onClick={() => onSelectGenre(val)}
                 variant="link"
                 fontSize="xl"
                 fontWeight={val.id === selectedGenre?.id ? "bold" : "normal"}
+                whiteSpace="normal"
+                textAlign="left"
               >
                 {val.name}
               </Button>

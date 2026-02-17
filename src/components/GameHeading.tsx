@@ -7,7 +7,7 @@ interface Prop {
 const GameHeading = ({ gameQuery }: Prop) => {
   return (
     <Heading size="3xl" paddingLeft={5} marginBottom={5}>
-      {gameQuery.platform?.name} {gameQuery.genre?.name} Game
+      {gameQuery.platform?.name} {gameQuery.genre?.name} Games
     </Heading>
   );
 };
