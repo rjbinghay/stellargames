@@ -1,9 +1,4 @@
-import { useEffect, useState } from "react";
-import apiClient from "../services/api-client";
-import { CanceledError } from "axios";
 import useData from "./useData";
-import { Genre } from "./useGenres";
-import { Platform } from "./usePlatformsList";
 import { GameQuery } from "../App";
 
 export interface ParentPlatform {
@@ -18,11 +13,6 @@ export interface Game {
   background_image: string;
   parent_platforms: { platform: ParentPlatform }[];
   metacritic: number;
-}
-
-interface FetchGamesResponse {
-  count: number;
-  results: Game[];
 }
 
 const useGames = (gameQuery: GameQuery) =>
