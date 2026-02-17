@@ -25,7 +25,7 @@ const GamesGrid = ({ gameQuery }: Props) => {
             lg: 3,
             xl: 4,
           }}
-          spacing={3}
+          spacing={10}
           padding="20px"
         >
           {isLoading &&
