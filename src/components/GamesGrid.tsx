@@ -3,7 +3,7 @@ import { useEffect, useRef } from "react";
 import useGames from "../hooks/useGames";
 import GameCard from "./GameCard";
 import GameCardSkeleton from "./GameCardSkeleton";
-import { GameQuery } from "../App";
+import { GameQuery } from "../types";
 
 interface Props {
   gameQuery: GameQuery;

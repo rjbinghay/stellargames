@@ -1,9 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import apiClient from "../services/api-client";
 import { CanceledError } from "axios";
-import { GameQuery } from "../App";
+import { GameQuery } from "../types";
 
 export interface ParentPlatform {
+  id: number;
+  name: string;
+  slug: string;
+}
+
+export interface Genre {
   id: number;
   name: string;
   slug: string;
@@ -14,9 +20,12 @@ export interface Game {
   slug: string;
   name: string;
   background_image: string;
-  parent_platforms: { platform: ParentPlatform }[];
+  parent_platforms?: { platform: ParentPlatform }[];
   metacritic: number;
   released: string;
+  genres?: Genre[];
+  rating?: number;
+  rating_top?: number;
 }
 
 interface FetchGamesResponse {
@@ -27,8 +36,7 @@ interface FetchGamesResponse {
 
 const INITIAL_PAGE_SIZE = 20;
 const INCREMENTAL_PAGE_SIZE = 5;
-const FIRST_INCREMENTAL_PAGE =
-  INITIAL_PAGE_SIZE / INCREMENTAL_PAGE_SIZE + 1; // = 5
+const FIRST_INCREMENTAL_PAGE = INITIAL_PAGE_SIZE / INCREMENTAL_PAGE_SIZE + 1; // = 5
 
 const useGames = (gameQuery: GameQuery) => {
   const [data, setData] = useState<Game[]>([]);

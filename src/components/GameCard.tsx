@@ -1,13 +1,16 @@
 import {
   Box,
+  Button,
   Card,
   CardBody,
+  Divider,
   Heading,
   HStack,
   Image,
   Text,
 } from "@chakra-ui/react";
 import { useEffect, useRef, useState } from "react";
+import { Link as RouterLink } from "react-router-dom";
 import { Game } from "../hooks/useGames";
 import GamePlatform from "./GamePlatform";
 import GameScore from "./GameScore";
@@ -82,101 +85,150 @@ const GameCard = ({ game }: Prop) => {
   };
 
   return (
-    <Card borderRadius={10} overflow="hidden" width="100%">
-      <Box
-        position="relative"
-        onMouseEnter={() => setIsHovering(true)}
-        onMouseMove={handleMouseMove}
-        onMouseLeave={handleMouseLeave}
+    <Box position="relative" width="100%">
+      <Card
+        position={isHovering ? "absolute" : "relative"}
+        top={0}
+        left={0}
+        right={0}
+        zIndex={isHovering ? 10 : 1}
+        borderRadius={10}
+        overflow="hidden"
+        transform={isHovering ? "scale(1.03)" : undefined}
+        transformOrigin="center top"
+        transition="transform 0.15s ease-out, box-shadow 0.15s ease-out"
+        boxShadow={
+          isHovering ? "0 10px 25px rgba(0, 0, 0, 0.5)" : undefined
+        }
       >
-        <Image
-          src={getCroppedImageUrl(game.background_image)}
-          width="100%"
-          height="auto"
-        />
-        {mediaItems.map((item, i) => {
-          const active = showingMedia && i === activeIndex;
-          if (item.kind === "video") {
+        <Box
+          position="relative"
+          onMouseEnter={() => setIsHovering(true)}
+          onMouseMove={handleMouseMove}
+          onMouseLeave={handleMouseLeave}
+        >
+          <Image
+            src={getCroppedImageUrl(game.background_image)}
+            width="100%"
+            height="auto"
+          />
+          {mediaItems.map((item, i) => {
+            const active = showingMedia && i === activeIndex;
+            if (item.kind === "video") {
+              return (
+                <Box
+                  key={item.key}
+                  position="absolute"
+                  top={0}
+                  left={0}
+                  width="100%"
+                  height="100%"
+                  opacity={active ? 1 : 0}
+                  pointerEvents="none"
+                >
+                  <video
+                    ref={videoRef}
+                    src={item.videoSrc}
+                    poster={item.posterSrc}
+                    muted
+                    loop
+                    playsInline
+                    preload="metadata"
+                    style={{
+                      width: "100%",
+                      height: "100%",
+                      objectFit: "cover",
+                    }}
+                  />
+                </Box>
+              );
+            }
             return (
-              <Box
+              <Image
                 key={item.key}
+                src={getCroppedImageUrl(item.imageSrc)}
                 position="absolute"
                 top={0}
                 left={0}
                 width="100%"
                 height="100%"
+                objectFit="cover"
                 opacity={active ? 1 : 0}
                 pointerEvents="none"
-              >
-                <video
-                  ref={videoRef}
-                  src={item.videoSrc}
-                  poster={item.posterSrc}
-                  muted
-                  loop
-                  playsInline
-                  preload="metadata"
-                  style={{
-                    width: "100%",
-                    height: "100%",
-                    objectFit: "cover",
-                  }}
-                />
-              </Box>
-            );
-          }
-          return (
-            <Image
-              key={item.key}
-              src={getCroppedImageUrl(item.imageSrc)}
-              position="absolute"
-              top={0}
-              left={0}
-              width="100%"
-              height="100%"
-              objectFit="cover"
-              opacity={active ? 1 : 0}
-              pointerEvents="none"
-            />
-          );
-        })}
-        {showingMedia && mediaItems.length > 1 && (
-          <HStack
-            position="absolute"
-            bottom={2}
-            left={2}
-            right={2}
-            spacing={1}
-            pointerEvents="none"
-          >
-            {mediaItems.map((_, i) => (
-              <Box
-                key={i}
-                flex="1"
-                height="3px"
-                borderRadius="full"
-                bg={i === activeIndex ? "white" : "whiteAlpha.500"}
               />
-            ))}
+            );
+          })}
+          {showingMedia && mediaItems.length > 1 && (
+            <HStack
+              position="absolute"
+              bottom={2}
+              left={2}
+              right={2}
+              spacing={1}
+              pointerEvents="none"
+            >
+              {mediaItems.map((_, i) => (
+                <Box
+                  key={i}
+                  flex="1"
+                  height="3px"
+                  borderRadius="full"
+                  bg={i === activeIndex ? "white" : "whiteAlpha.500"}
+                />
+              ))}
+            </HStack>
+          )}
+        </Box>
+        <CardBody
+          onMouseEnter={() => setIsHovering(true)}
+          onMouseLeave={handleMouseLeave}
+        >
+          <Heading
+            as={RouterLink}
+            to={`/games/${game.slug}`}
+            fontSize="xl"
+            noOfLines={2}
+            minH="2.4em"
+            _hover={{ textDecoration: "underline" }}
+          >
+            {game.name}
+          </Heading>
+          <HStack justify="space-between">
+            <GamePlatform
+              platform={(game.parent_platforms ?? []).map((p) => p.platform)}
+            />
+            <GameScore score={game.metacritic} />
           </HStack>
-        )}
-      </Box>
-      <CardBody>
-        <Heading fontSize="xl">{game.name}</Heading>
-        <HStack justify="space-between">
-          <GamePlatform
-            platform={game.parent_platforms.map((p) => p.platform)}
-          />
-          <GameScore score={game.metacritic} />
-        </HStack>
-        {isHovering && (
-          <HStack justify="space-between" marginTop={2}>
-            <Text color="gray.400">Release date:</Text>
-            <Text>{game.released || "—"}</Text>
-          </HStack>
-        )}
-      </CardBody>
-    </Card>
+          {isHovering && (
+            <Box mt={3}>
+              <Divider />
+              <HStack justify="space-between" py={2}>
+                <Text color="gray.400">Release date:</Text>
+                <Text>{game.released || "—"}</Text>
+              </HStack>
+              <Divider />
+              <HStack justify="space-between" py={2} align="start">
+                <Text color="gray.400">Genres:</Text>
+                <Text textAlign="right">
+                  {game.genres && game.genres.length > 0
+                    ? game.genres.map((g) => g.name).join(", ")
+                    : "—"}
+                </Text>
+              </HStack>
+              <Divider mb={3} />
+              <Button
+                as={RouterLink}
+                to={`/games/${game.slug}`}
+                width="100%"
+                colorScheme="gray"
+              >
+                Show more details
+              </Button>
+            </Box>
+          )}
+        </CardBody>
+      </Card>
+    </Box>
   );
 };
 

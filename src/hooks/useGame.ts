@@ -1,0 +1,77 @@
+import { useEffect, useState } from "react";
+import apiClient from "../services/api-client";
+import { CanceledError } from "axios";
+import { Game } from "./useGames";
+
+export interface Publisher {
+  id: number;
+  name: string;
+  slug: string;
+}
+
+export interface Developer {
+  id: number;
+  name: string;
+  slug: string;
+}
+
+export interface Tag {
+  id: number;
+  name: string;
+  slug: string;
+}
+
+export interface PlatformRequirements {
+  minimum?: string;
+  recommended?: string;
+}
+
+export interface PlatformDetail {
+  platform: { id: number; name: string; slug: string };
+  requirements_en?: PlatformRequirements;
+  requirements?: PlatformRequirements;
+}
+
+export interface GameDetail extends Game {
+  description_raw: string;
+  description: string;
+  website: string;
+  playtime: number;
+  publishers?: Publisher[];
+  developers?: Developer[];
+  tags?: Tag[];
+  platforms?: PlatformDetail[];
+  esrb_rating?: { id: number; name: string; slug: string } | null;
+}
+
+const useGame = (slug: string | undefined) => {
+  const [game, setGame] = useState<GameDetail | null>(null);
+  const [error, setError] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+
+  useEffect(() => {
+    if (!slug) return;
+    const controller = new AbortController();
+    setIsLoading(true);
+    setError("");
+    setGame(null);
+
+    apiClient
+      .get<GameDetail>(`/games/${slug}`, { signal: controller.signal })
+      .then((res) => {
+        setGame(res.data);
+        setIsLoading(false);
+      })
+      .catch((err) => {
+        if (err instanceof CanceledError) return;
+        setError(err.message);
+        setIsLoading(false);
+      });
+
+    return () => controller.abort();
+  }, [slug]);
+
+  return { game, error, isLoading };
+};
+
+export default useGame;
