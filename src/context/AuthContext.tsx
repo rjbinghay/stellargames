@@ -14,11 +14,20 @@ interface User {
   firstName: string;
 }
 
+interface RegisterPayload {
+  firstname: string;
+  lastname: string;
+  email: string;
+  password: string;
+  date_of_birth: string;
+}
+
 interface AuthContextType {
   user: User | null;
   isLoading: boolean;
   login: (email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
+  register: (data: RegisterPayload) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | null>(null);
@@ -102,6 +111,14 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     [fetchMe]
   );
 
+  const register = useCallback(
+    async (data: RegisterPayload) => {
+      await apiClient.post("/users/register", data);
+      await fetchMe();
+    },
+    [fetchMe]
+  );
+
   const logout = useCallback(async () => {
     try {
       await apiClient.post("/auth/logout");
@@ -111,7 +128,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   }, []);
 
   return (
-    <AuthContext.Provider value={{ user, isLoading, login, logout }}>
+    <AuthContext.Provider value={{ user, isLoading, login, logout, register }}>
       {children}
     </AuthContext.Provider>
   );
