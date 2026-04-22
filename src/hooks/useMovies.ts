@@ -1,6 +1,4 @@
-import { useEffect, useState } from "react";
-import apiClient from "../services/api-client";
-import { CanceledError } from "axios";
+import useData from "./useData";
 
 export interface Movie {
   id: number;
@@ -12,29 +10,10 @@ export interface Movie {
   };
 }
 
-interface MoviesResponse {
-  count: number;
-  results: Movie[];
-}
-
 const useMovies = (gameId: number) => {
-  const [movies, setMovies] = useState<Movie[]>([]);
+  const { data } = useData<Movie>(`/games/${gameId}/movies`, {}, [gameId]);
 
-  useEffect(() => {
-    const controller = new AbortController();
-    apiClient
-      .get<MoviesResponse>(`/games/${gameId}/movies`, {
-        signal: controller.signal,
-      })
-      .then((res) => setMovies(res.data.results))
-      .catch((err) => {
-        if (err instanceof CanceledError) return;
-      });
-
-    return () => controller.abort();
-  }, [gameId]);
-
-  return movies;
+  return data;
 };
 
 export default useMovies;

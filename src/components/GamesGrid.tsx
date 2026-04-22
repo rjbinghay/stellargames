@@ -1,6 +1,6 @@
 import { Box, SimpleGrid, Text } from "@chakra-ui/react";
-import { useEffect, useRef } from "react";
-import useGames from "../hooks/useGames";
+import { useEffect, useRef, useState } from "react";
+import useGames, { Game } from "../hooks/useGames";
 import GameCard from "./GameCard";
 import GameCardSkeleton from "./GameCardSkeleton";
 import { GameQuery } from "../types";
@@ -11,14 +11,59 @@ interface Props {
 
 const INITIAL_SKELETON_COUNT = 20;
 const INCREMENTAL_SKELETON_COUNT = 5;
+const INITIAL_PAGE_SIZE = 20;
+const INCREMENTAL_PAGE_SIZE = 5;
+const FIRST_INCREMENTAL_PAGE = INITIAL_PAGE_SIZE / INCREMENTAL_PAGE_SIZE + 1;
 
 const GamesGrid = ({ gameQuery }: Props) => {
-  const { data, error, isLoading, isLoadingMore, hasMore, loadMore } =
-    useGames(gameQuery);
+  const [games, setGames] = useState<Game[]>([]);
+  const [page, setPage] = useState(1);
+  const pageSize = page === 1 ? INITIAL_PAGE_SIZE : INCREMENTAL_PAGE_SIZE;
+  const { data, error, isLoading, next } = useGames(gameQuery, page, pageSize);
+  const hasMore = next !== null;
+  const isLoadingMore = isLoading && page !== 1;
 
   const sentinelRef = useRef<HTMLDivElement>(null);
-  const loadMoreRef = useRef(loadMore);
-  loadMoreRef.current = loadMore;
+  const pendingPageRef = useRef<number | null>(null);
+  const handledDataRef = useRef<Game[] | null>(null);
+  const isLoadingRef = useRef(isLoading);
+  const hasMoreRef = useRef(hasMore);
+  isLoadingRef.current = isLoading;
+  hasMoreRef.current = hasMore;
+
+  useEffect(() => {
+    pendingPageRef.current = 1;
+    setGames([]);
+    setPage(1);
+  }, [gameQuery]);
+
+  useEffect(() => {
+    if (
+      pendingPageRef.current === page &&
+      (isLoading || data === handledDataRef.current)
+    )
+      return;
+
+    pendingPageRef.current = null;
+    handledDataRef.current = data;
+
+    if (page === 1) {
+      setGames(data);
+      return;
+    }
+
+    setGames((prev) => [...prev, ...data]);
+  }, [data, page]);
+
+  const loadMore = () => {
+    if (isLoadingRef.current || !hasMoreRef.current) return;
+    setPage((currentPage) => {
+      const nextPage =
+        currentPage === 1 ? FIRST_INCREMENTAL_PAGE : currentPage + 1;
+      pendingPageRef.current = nextPage;
+      return nextPage;
+    });
+  };
 
   useEffect(() => {
     if (!hasMore) return;
@@ -27,13 +72,13 @@ const GamesGrid = ({ gameQuery }: Props) => {
 
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries[0].isIntersecting) loadMoreRef.current();
+        if (entries[0].isIntersecting) loadMore();
       },
       { rootMargin: "300px" },
     );
     observer.observe(el);
     return () => observer.disconnect();
-  }, [hasMore, data.length]);
+  }, [hasMore, games.length]);
 
   const initialSkeletons = Array.from(
     { length: INITIAL_SKELETON_COUNT },
@@ -60,7 +105,7 @@ const GamesGrid = ({ gameQuery }: Props) => {
       >
         {isLoading &&
           initialSkeletons.map((skel) => <GameCardSkeleton key={skel} />)}
-        {data.map((game) => (
+        {games.map((game) => (
           <GameCard game={game} key={game.id} />
         ))}
         {isLoadingMore &&

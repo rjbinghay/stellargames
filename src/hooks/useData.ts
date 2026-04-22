@@ -4,6 +4,7 @@ import { AxiosRequestConfig, CanceledError } from "axios";
 
 interface FetchResponse<T> {
   count: number;
+  next: string | null;
   results: T[];
 }
 
@@ -15,10 +16,14 @@ const useData = <T>(
   const [data, setData] = useState<T[]>([]);
   const [error, setError] = useState("");
   const [isLoading, setisLoading] = useState(false);
+  const [next, setNext] = useState<string | null>(null);
 
   useEffect(
     () => {
       setisLoading(true);
+      setData([]);
+      setError("");
+      setNext(null);
       const controller = new AbortController();
       apiClient
         .get<FetchResponse<T>>(endpoint, {
@@ -27,12 +32,14 @@ const useData = <T>(
         })
         .then((response) => {
           setData(response.data.results);
+          setNext(response.data.next);
           setError("");
           setisLoading(false);
         })
         .catch((err) => {
           if (err instanceof CanceledError) return;
           setError(err.message);
+          setisLoading(false);
         });
 
       return () => controller.abort();
@@ -40,7 +47,7 @@ const useData = <T>(
     deps ? [...deps] : [],
   );
 
-  return { data, error, isLoading };
+  return { data, error, isLoading, next };
 };
 
 export default useData;
