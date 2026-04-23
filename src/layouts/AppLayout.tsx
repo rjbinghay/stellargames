@@ -42,7 +42,7 @@ const AppLayout = () => {
         templateAreas={{ base: `"nav" "main"`, lg: `"nav nav" "aside main"` }}
         templateColumns={{ base: "1fr", lg: "250px 1fr" }}
       >
-        <GridItem area="nav">
+        <GridItem area="nav" position="relative" zIndex={2}>
           <NavBar
             onSearch={(searchText) => {
               rotateStoredBackgroundImage("app");
@@ -52,18 +52,27 @@ const AppLayout = () => {
           />
         </GridItem>
         <Show above="lg">
-          <GridItem area="aside" paddingX={5}>
-            <GenreList
-              selectedGenre={gameQuery.genre}
-              onSelectGenre={(genre) => {
-                rotateStoredBackgroundImage("app");
-                setGameQuery({ ...gameQuery, genre });
-                navigate("/");
-              }}
-            />
+          <GridItem area="aside" paddingX={5} position="relative" zIndex={2}>
+            <Box
+              position="sticky"
+              top={4}
+              padding={4}
+              borderRadius="md"
+              bg="blackAlpha.200"
+              boxShadow="md"
+            >
+              <GenreList
+                selectedGenre={gameQuery.genre}
+                onSelectGenre={(genre) => {
+                  rotateStoredBackgroundImage("app");
+                  setGameQuery({ ...gameQuery, genre });
+                  navigate("/");
+                }}
+              />
+            </Box>
           </GridItem>
         </Show>
-        <GridItem area="main">
+        <GridItem area="main" position="relative" zIndex={1}>
           <Outlet context={context} />
         </GridItem>
       </Grid>

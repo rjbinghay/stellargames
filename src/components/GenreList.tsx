@@ -1,13 +1,4 @@
-import {
-  Button,
-  Heading,
-  HStack,
-  Image,
-  List,
-  ListItem,
-  Skeleton,
-  Text,
-} from "@chakra-ui/react";
+import { Button, Heading, HStack, Image, List, ListItem, Skeleton } from "@chakra-ui/react";
 import useGenres, { Genre } from "../hooks/useGenres";
 import getCroppedImageUrl from "../services/image-url";
 
@@ -49,6 +40,9 @@ const GenreList = ({ selectedGenre, onSelectGenre }: Props) => {
                 variant="link"
                 fontSize="xl"
                 fontWeight={val.id === selectedGenre?.id ? "bold" : "normal"}
+                color={val.id === selectedGenre?.id ? "white" : "whiteAlpha.900"}
+                _hover={{ color: "white" }}
+                _active={{ color: "white" }}
                 whiteSpace="normal"
                 textAlign="left"
               >
