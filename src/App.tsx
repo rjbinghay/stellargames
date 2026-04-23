@@ -11,7 +11,7 @@ const router = createBrowserRouter([
     element: <AppLayout />,
     children: [
       { path: "/", element: <HomePage /> },
-      { path: "/games/:slug", element: <GameDetailPage /> },
+      { path: "/games/:id", element: <GameDetailPage /> },
     ],
   },
   {

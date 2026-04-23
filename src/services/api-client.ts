@@ -1,8 +1,9 @@
 import axios from "axios";
+import appConfig from "../config/appConfig";
 
-export default axios.create({
-  baseURL: "https://api.rawg.io/api",
-  params: {
-    key: "72df34d8983e482b8526c8e6c83dc12d",
-  },
+const rawgClient = axios.create({
+  baseURL: appConfig.rawgApiBaseUrl,
+  params: appConfig.rawgApiKey ? { key: appConfig.rawgApiKey } : undefined,
 });
+
+export default rawgClient;

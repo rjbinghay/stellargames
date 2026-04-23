@@ -123,7 +123,7 @@ const GameCard = ({ game }: Prop) => {
         >
           <Heading
             as={RouterLink}
-            to={`/games/${game.slug}`}
+            to={`/games/${game.id}`}
             fontSize="xl"
             noOfLines={2}
             minH="2.4em"
@@ -156,7 +156,7 @@ const GameCard = ({ game }: Prop) => {
               <Divider mb={3} />
               <Button
                 as={RouterLink}
-                to={`/games/${game.slug}`}
+                to={`/games/${game.id}`}
                 width="100%"
                 colorScheme="gray"
               >

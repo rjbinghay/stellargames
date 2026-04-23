@@ -1,7 +1,8 @@
 import axios from "axios";
+import appConfig from "../config/appConfig";
 
 const apiClient = axios.create({
-  baseURL: "http://localhost:8000",
+  baseURL: appConfig.apiBaseUrl,
   withCredentials: true,
 });
 

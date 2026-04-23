@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import apiClient from "../services/api-client";
+import apiClient from "../services/apiClient";
 import { CanceledError } from "axios";
 import { Game } from "./useGames";
 
@@ -44,20 +44,20 @@ export interface GameDetail extends Game {
   esrb_rating?: { id: number; name: string; slug: string } | null;
 }
 
-const useGame = (slug: string | undefined) => {
+const useGame = (id: string | undefined) => {
   const [game, setGame] = useState<GameDetail | null>(null);
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
-    if (!slug) return;
+    if (!id) return;
     const controller = new AbortController();
     setIsLoading(true);
     setError("");
     setGame(null);
 
     apiClient
-      .get<GameDetail>(`/games/${slug}`, { signal: controller.signal })
+      .get<GameDetail>(`/rawg/game_details/${id}`, { signal: controller.signal })
       .then((res) => {
         setGame(res.data);
         setIsLoading(false);
@@ -69,7 +69,7 @@ const useGame = (slug: string | undefined) => {
       });
 
     return () => controller.abort();
-  }, [slug]);
+  }, [id]);
 
   return { game, error, isLoading };
 };

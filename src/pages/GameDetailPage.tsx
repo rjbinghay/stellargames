@@ -32,8 +32,8 @@ const Field = ({ label, children }: FieldProps) => (
 );
 
 const GameDetailPage = () => {
-  const { slug } = useParams<{ slug: string }>();
-  const { game, error, isLoading } = useGame(slug);
+  const { id } = useParams<{ id: string }>();
+  const { game, error, isLoading } = useGame(id);
   const navigate = useNavigate();
 
   if (isLoading)
