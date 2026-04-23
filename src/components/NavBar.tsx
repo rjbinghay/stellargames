@@ -8,11 +8,12 @@ import {
   MenuList,
 } from "@chakra-ui/react";
 import { FiChevronDown } from "react-icons/fi";
-import { useNavigate } from "react-router-dom";
+import { Link as RouterLink, useNavigate } from "react-router-dom";
 import logo from "../assets/logo.webp";
+import { useAuth } from "../context/AuthContext";
+import { rotateStoredBackgroundImage } from "../utils/backgroundImage";
 import ColorModeSwitch from "./ColorModeSwitch";
 import InputSearchBox from "./InputSearchBox";
-import { useAuth } from "../context/AuthContext";
 
 interface Prop {
   onSearch: (searchString: string) => void;
@@ -22,9 +23,27 @@ const NavBar = ({ onSearch }: Prop) => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
+  const navigateToAuthPage = (path: "/login" | "/register") => {
+    rotateStoredBackgroundImage("auth");
+    navigate(path);
+  };
+
+  const navigateHome = () => {
+    rotateStoredBackgroundImage("app");
+    navigate("/");
+  };
+
   return (
     <HStack justifyContent="space-between" padding="10px">
-      <Image src={logo} boxSize="60px" />
+      <Link
+        as={RouterLink}
+        to="/"
+        display="inline-flex"
+        alignItems="center"
+        onClick={navigateHome}
+      >
+        <Image src={logo} height="60px" width="auto" objectFit="contain" />
+      </Link>
       <InputSearchBox onSearch={onSearch} />
       <HStack spacing={4} whiteSpace="nowrap">
         <ColorModeSwitch />
@@ -52,14 +71,14 @@ const NavBar = ({ onSearch }: Prop) => {
             <Link
               fontWeight="medium"
               cursor="pointer"
-              onClick={() => navigate("/login")}
+              onClick={() => navigateToAuthPage("/login")}
             >
               Sign In
             </Link>
             <Link
               fontWeight="medium"
               cursor="pointer"
-              onClick={() => navigate("/register")}
+              onClick={() => navigateToAuthPage("/register")}
             >
               Sign Up
             </Link>

@@ -9,14 +9,12 @@ import {
   Image,
   Text,
 } from "@chakra-ui/react";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { Link as RouterLink } from "react-router-dom";
 import { Game } from "../hooks/useGames";
 import GamePlatform from "./GamePlatform";
 import GameScore from "./GameScore";
 import getCroppedImageUrl from "../services/image-url";
-import useScreenshots from "../hooks/useScreenshots";
-import useMovies from "../hooks/useMovies";
 
 const MAX_PAGES = 5;
 
@@ -24,51 +22,20 @@ interface Prop {
   game: Game;
 }
 
-type MediaItem =
-  | { kind: "video"; key: string; videoSrc: string; posterSrc: string }
-  | { kind: "image"; key: string; imageSrc: string };
+type MediaItem = { key: string; imageSrc: string };
 
 const GameCard = ({ game }: Prop) => {
   const [isHovering, setIsHovering] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
-  const videoRef = useRef<HTMLVideoElement>(null);
-
-  const screenshots = useScreenshots(game.id);
-  const movies = useMovies(game.id);
-
-  const videoItem: MediaItem | null = movies[0]
-    ? {
-        kind: "video",
-        key: `video-${movies[0].id}`,
-        videoSrc: movies[0].data["480"],
-        posterSrc: movies[0].preview,
-      }
-    : null;
-
-  const imageItems: MediaItem[] = screenshots.map((s) => ({
-    kind: "image",
+  const imageItems: MediaItem[] = (game.short_screenshots ?? []).map((s) => ({
     key: `img-${s.id}`,
     imageSrc: s.image,
   }));
 
-  const mediaItems: MediaItem[] = (
-    videoItem ? [videoItem, ...imageItems] : imageItems
-  ).slice(0, MAX_PAGES);
+  // Movies are disabled for now; cards rotate through short screenshots only.
+  const mediaItems: MediaItem[] = imageItems.slice(0, MAX_PAGES);
 
   const showingMedia = isHovering && mediaItems.length > 0;
-  const videoActive =
-    showingMedia && mediaItems[activeIndex]?.kind === "video";
-
-  useEffect(() => {
-    const video = videoRef.current;
-    if (!video) return;
-    if (videoActive) {
-      video.currentTime = 0;
-      video.play().catch(() => {});
-    } else {
-      video.pause();
-    }
-  }, [videoActive]);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (mediaItems.length === 0) return;
@@ -114,35 +81,6 @@ const GameCard = ({ game }: Prop) => {
           />
           {mediaItems.map((item, i) => {
             const active = showingMedia && i === activeIndex;
-            if (item.kind === "video") {
-              return (
-                <Box
-                  key={item.key}
-                  position="absolute"
-                  top={0}
-                  left={0}
-                  width="100%"
-                  height="100%"
-                  opacity={active ? 1 : 0}
-                  pointerEvents="none"
-                >
-                  <video
-                    ref={videoRef}
-                    src={item.videoSrc}
-                    poster={item.posterSrc}
-                    muted
-                    loop
-                    playsInline
-                    preload="metadata"
-                    style={{
-                      width: "100%",
-                      height: "100%",
-                      objectFit: "cover",
-                    }}
-                  />
-                </Box>
-              );
-            }
             return (
               <Image
                 key={item.key}

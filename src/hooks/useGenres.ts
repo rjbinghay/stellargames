@@ -1,4 +1,6 @@
-import useData from "./useData";
+import { useEffect, useState } from "react";
+import { CanceledError } from "axios";
+import apiClient from "../services/apiClient";
 
 export interface Genre {
   id: number;
@@ -6,34 +8,32 @@ export interface Genre {
   image_background: string;
 }
 
-const useGenres = () => useData<Genre>("/genres");
+const useGenres = () => {
+  const [data, setData] = useState<Genre[]>([]);
+  const [error, setError] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
 
-// const useGenres = () => {
-//   const [genres, setGenres] = useState<Genre[]>([]);
-//   const [error, setError] = useState("");
-//   const [isLoading, setisLoading] = useState(false);
+  useEffect(() => {
+    const controller = new AbortController();
+    setIsLoading(true);
+    setError("");
 
-//   useEffect(() => {
-//     setisLoading(true);
-//     const controller = new AbortController();
-//     apiClient
-//       .get<FetchGenresResponse>("/genres", {
-//         signal: controller.signal,
-//       })
-//       .then((response) => {
-//         setGenres(response.data.results);
-//         setError("");
-//         setisLoading(false);
-//       })
-//       .catch((err) => {
-//         if (err instanceof CanceledError) return;
-//         setError(err.message);
-//       });
+    apiClient
+      .get<Genre[]>("/rawg/genres", { signal: controller.signal })
+      .then((response) => {
+        setData(response.data);
+        setIsLoading(false);
+      })
+      .catch((err) => {
+        if (err instanceof CanceledError) return;
+        setError(err.message);
+        setIsLoading(false);
+      });
 
-//     return () => controller.abort();
-//   }, []);
+    return () => controller.abort();
+  }, []);
 
-//   return { genres, error, isLoading };
-// };
+  return { data, error, isLoading };
+};
 
 export default useGenres;

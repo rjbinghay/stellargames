@@ -1,15 +1,13 @@
 import { Box, Grid, GridItem } from "@chakra-ui/react";
-import { Outlet, useNavigate } from "react-router-dom";
+import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import NavBar from "../components/NavBar";
+import { AUTH_BACKGROUND_OPACITY } from "../config/background";
 import useRandomGameBackground from "../hooks/useRandomGameBackground";
-
-// ── Tweak this value (0 = invisible, 1 = fully opaque) ──────────────────────
-const BG_OPACITY = 0.1;
-// ────────────────────────────────────────────────────────────────────────────
 
 const AuthLayout = () => {
   const navigate = useNavigate();
-  const bgImage = useRandomGameBackground();
+  const location = useLocation();
+  const bgImage = useRandomGameBackground("auth", location.pathname);
 
   return (
     <>
@@ -20,7 +18,7 @@ const AuthLayout = () => {
           backgroundImage={`url(${bgImage})`}
           backgroundSize="cover"
           backgroundPosition="center"
-          opacity={BG_OPACITY}
+          opacity={AUTH_BACKGROUND_OPACITY}
           zIndex={0}
           pointerEvents="none"
         />

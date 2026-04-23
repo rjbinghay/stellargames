@@ -1,4 +1,6 @@
-import useData from "./useData";
+import { useEffect, useState } from "react";
+import { CanceledError } from "axios";
+import apiClient from "../services/apiClient";
 
 export interface Platform {
   id: number;
@@ -6,34 +8,52 @@ export interface Platform {
   slug: string;
 }
 
-const usePlatformList = () => useData<Platform>("/platforms/lists/parents");
+interface ParentPlatformEntry {
+  platform: Platform;
+}
 
-// const useGenres = () => {
-//   const [genres, setGenres] = useState<Genre[]>([]);
-//   const [error, setError] = useState("");
-//   const [isLoading, setisLoading] = useState(false);
+interface GameWithPlatforms {
+  parent_platforms?: ParentPlatformEntry[];
+}
 
-//   useEffect(() => {
-//     setisLoading(true);
-//     const controller = new AbortController();
-//     apiClient
-//       .get<FetchGenresResponse>("/genres", {
-//         signal: controller.signal,
-//       })
-//       .then((response) => {
-//         setGenres(response.data.results);
-//         setError("");
-//         setisLoading(false);
-//       })
-//       .catch((err) => {
-//         if (err instanceof CanceledError) return;
-//         setError(err.message);
-//       });
+const usePlatformList = () => {
+  const [data, setData] = useState<Platform[]>([]);
+  const [error, setError] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
 
-//     return () => controller.abort();
-//   }, []);
+  useEffect(() => {
+    const controller = new AbortController();
+    setIsLoading(true);
+    setError("");
 
-//   return { genres, error, isLoading };
-// };
+    apiClient
+      .get<GameWithPlatforms[]>("/rawg/games", { signal: controller.signal })
+      .then((response) => {
+        const platformMap = new Map<number, Platform>();
+
+        response.data.forEach((game) => {
+          (game.parent_platforms ?? []).forEach(({ platform }) => {
+            platformMap.set(platform.id, platform);
+          });
+        });
+
+        setData(
+          Array.from(platformMap.values()).sort((a, b) =>
+            a.name.localeCompare(b.name),
+          ),
+        );
+        setIsLoading(false);
+      })
+      .catch((err) => {
+        if (err instanceof CanceledError) return;
+        setError(err.message);
+        setIsLoading(false);
+      });
+
+    return () => controller.abort();
+  }, []);
+
+  return { data, error, isLoading };
+};
 
 export default usePlatformList;

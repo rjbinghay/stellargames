@@ -12,6 +12,7 @@ import {
 } from "@chakra-ui/react";
 import { useAuth } from "../context/AuthContext";
 import { useNavigate } from "react-router-dom";
+import { rotateStoredBackgroundImage } from "../utils/backgroundImage";
 
 const LoginPage = () => {
   const { login } = useAuth();
@@ -30,6 +31,7 @@ const LoginPage = () => {
     setIsLoading(true);
     try {
       await login(email, password);
+      rotateStoredBackgroundImage("app");
       navigate("/");
     } catch {
       setError("Invalid credentials. Please try again.");

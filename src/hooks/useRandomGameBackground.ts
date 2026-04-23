@@ -1,36 +1,105 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { CanceledError } from "axios";
-import apiClient from "../services/api-client";
+import apiClient from "../services/apiClient";
+import { ShortScreenshot } from "./useGames";
+import {
+  BackgroundScope,
+  getActiveBackgroundImage,
+  getStoredBackgroundImages,
+  pickRandomBackgroundImage,
+  setActiveBackgroundImage,
+  storeBackgroundImages,
+} from "../utils/backgroundImage";
 
-interface GamesResponse {
-  results: { background_image: string }[];
+interface BackgroundGame {
+  short_screenshots?: ShortScreenshot[];
 }
 
-const useRandomGameBackground = () => {
-  const [imageUrl, setImageUrl] = useState("");
+const preloadImage = (url: string) =>
+  new Promise<string>((resolve, reject) => {
+    const image = new window.Image();
+    image.src = url;
+    image.onload = () => resolve(url);
+    image.onerror = () => reject(new Error("Failed to preload image"));
+  });
+
+const useRandomGameBackground = (
+  scope: BackgroundScope,
+  refreshKey?: string,
+) => {
+  const [imageUrl, setImageUrl] = useState(() => getActiveBackgroundImage(scope));
+
+  useLayoutEffect(() => {
+    const currentImage = getActiveBackgroundImage(scope);
+    const cachedImages = getStoredBackgroundImages();
+
+    if (currentImage && currentImage !== imageUrl) {
+      setImageUrl(currentImage);
+      return;
+    }
+
+    if (!currentImage && cachedImages.length > 0) {
+      const cachedUrl = pickRandomBackgroundImage(cachedImages);
+      if (cachedUrl) {
+        setActiveBackgroundImage(scope, cachedUrl);
+        setImageUrl(cachedUrl);
+      }
+    }
+  }, [scope, refreshKey, imageUrl]);
 
   useEffect(() => {
+    const cachedImages = getStoredBackgroundImages();
+    const activeImage = getActiveBackgroundImage(scope);
+
+    if (activeImage) {
+      setImageUrl(activeImage);
+    } else if (cachedImages.length > 0) {
+      const cachedUrl = pickRandomBackgroundImage(cachedImages);
+      if (cachedUrl) {
+        setActiveBackgroundImage(scope, cachedUrl);
+        setImageUrl(cachedUrl);
+      }
+    }
+
     const controller = new AbortController();
+
     apiClient
-      .get<GamesResponse>("/games", {
+      .get<BackgroundGame[]>("/rawg/games", {
         signal: controller.signal,
-        params: { page_size: 20, ordering: "-rating" },
       })
-      .then((res) => {
-        const images = res.data.results
-          .map((g) => g.background_image)
-          .filter(Boolean);
+      .then(async (res) => {
+        const images = res.data.flatMap((game) =>
+          (game.short_screenshots ?? []).map((screenshot) => screenshot.image),
+        );
+
         if (images.length === 0) return;
-        const url = images[Math.floor(Math.random() * images.length)];
-        const img = new window.Image();
-        img.src = url;
-        img.onload = () => setImageUrl(url);
+
+        storeBackgroundImages(images);
+
+        const currentImage = getActiveBackgroundImage(scope);
+        if (currentImage && images.includes(currentImage)) {
+          if (!imageUrl) setImageUrl(currentImage);
+          return;
+        }
+
+        const selectedUrl = pickRandomBackgroundImage(images);
+        if (!selectedUrl) return;
+
+        try {
+          await preloadImage(selectedUrl);
+          setActiveBackgroundImage(scope, selectedUrl);
+          setImageUrl(selectedUrl);
+        } catch {
+          setActiveBackgroundImage(scope, selectedUrl);
+          setImageUrl(selectedUrl);
+        }
       })
       .catch((err) => {
         if (err instanceof CanceledError) return;
       });
+
     return () => controller.abort();
-  }, []);
+  }, [scope, imageUrl]);
 
   return imageUrl;
 };

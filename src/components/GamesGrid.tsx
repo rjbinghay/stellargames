@@ -12,7 +12,7 @@ interface Props {
 const INITIAL_SKELETON_COUNT = 20;
 const INITIAL_PAGE_SIZE = 20;
 const INCREMENTAL_PAGE_SIZE = 5;
-const FIRST_INCREMENTAL_PAGE = INITIAL_PAGE_SIZE / INCREMENTAL_PAGE_SIZE + 1;
+const FIRST_INCREMENTAL_PAGE = 2;
 
 const GamesGrid = ({ gameQuery }: Props) => {
   const [games, setGames] = useState<Game[]>([]);
@@ -30,6 +30,12 @@ const GamesGrid = ({ gameQuery }: Props) => {
   const isLoadingRef = useRef(isLoading);
   const isLoadingMorePendingRef = useRef(isLoadingMorePending);
   const hasMoreRef = useRef(hasMore);
+  const queryKey = [
+    gameQuery.genre?.id ?? "",
+    gameQuery.platform?.id ?? "",
+    gameQuery.sortOrder?.value ?? "",
+    gameQuery.searchText ?? "",
+  ].join("|");
   isLoadingRef.current = isLoading;
   isLoadingMorePendingRef.current = isLoadingMorePending;
   hasMoreRef.current = hasMore;
@@ -39,7 +45,7 @@ const GamesGrid = ({ gameQuery }: Props) => {
     setIsLoadingMorePending(false);
     setGames([]);
     setPage(1);
-  }, [gameQuery]);
+  }, [queryKey]);
 
   useEffect(() => {
     if (

@@ -14,6 +14,7 @@ import {
 import { useNavigate } from "react-router-dom";
 import { AxiosError } from "axios";
 import { useAuth } from "../context/AuthContext";
+import { rotateStoredBackgroundImage } from "../utils/backgroundImage";
 
 interface FormState {
   firstname: string;
@@ -70,6 +71,7 @@ const RegisterPage = () => {
         password: form.password,
         date_of_birth: `${form.dobYear}-${form.dobMonth}-${form.dobDay}`,
       });
+      rotateStoredBackgroundImage("app");
       navigate("/");
     } catch (err) {
       const axiosErr = err as AxiosError<{ detail: string }>;

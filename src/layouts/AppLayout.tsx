@@ -1,9 +1,12 @@
-import { Grid, GridItem, Show } from "@chakra-ui/react";
+import { Box, Grid, GridItem, Show } from "@chakra-ui/react";
 import { useState } from "react";
-import { Outlet, useNavigate } from "react-router-dom";
+import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import NavBar from "../components/NavBar";
 import GenreList from "../components/GenreList";
+import { APP_BACKGROUND_OPACITY } from "../config/background";
+import useRandomGameBackground from "../hooks/useRandomGameBackground";
 import { GameQuery } from "../types";
+import { rotateStoredBackgroundImage } from "../utils/backgroundImage";
 
 export interface LayoutContext {
   gameQuery: GameQuery;
@@ -13,37 +16,58 @@ export interface LayoutContext {
 const AppLayout = () => {
   const [gameQuery, setGameQuery] = useState<GameQuery>({} as GameQuery);
   const navigate = useNavigate();
+  const location = useLocation();
+  const bgImage = useRandomGameBackground("app", location.pathname);
+  const isGameDetailRoute = location.pathname.startsWith("/games/");
 
   const context: LayoutContext = { gameQuery, setGameQuery };
 
   return (
-    <Grid
-      templateAreas={{ base: `"nav" "main"`, lg: `"nav nav" "aside main"` }}
-      templateColumns={{ base: "1fr", lg: "250px 1fr" }}
-    >
-      <GridItem area="nav">
-        <NavBar
-          onSearch={(searchText) => {
-            setGameQuery({ ...gameQuery, searchText });
-            navigate("/");
-          }}
+    <>
+      {bgImage && !isGameDetailRoute && (
+        <Box
+          position="fixed"
+          inset={0}
+          backgroundImage={`url(${bgImage})`}
+          backgroundSize="cover"
+          backgroundPosition="center"
+          opacity={APP_BACKGROUND_OPACITY}
+          zIndex={0}
+          pointerEvents="none"
         />
-      </GridItem>
-      <Show above="lg">
-        <GridItem area="aside" paddingX={5}>
-          <GenreList
-            selectedGenre={gameQuery.genre}
-            onSelectGenre={(genre) => {
-              setGameQuery({ ...gameQuery, genre });
+      )}
+      <Grid
+        position="relative"
+        zIndex={1}
+        templateAreas={{ base: `"nav" "main"`, lg: `"nav nav" "aside main"` }}
+        templateColumns={{ base: "1fr", lg: "250px 1fr" }}
+      >
+        <GridItem area="nav">
+          <NavBar
+            onSearch={(searchText) => {
+              rotateStoredBackgroundImage("app");
+              setGameQuery({ ...gameQuery, searchText });
               navigate("/");
             }}
           />
         </GridItem>
-      </Show>
-      <GridItem area="main">
-        <Outlet context={context} />
-      </GridItem>
-    </Grid>
+        <Show above="lg">
+          <GridItem area="aside" paddingX={5}>
+            <GenreList
+              selectedGenre={gameQuery.genre}
+              onSelectGenre={(genre) => {
+                rotateStoredBackgroundImage("app");
+                setGameQuery({ ...gameQuery, genre });
+                navigate("/");
+              }}
+            />
+          </GridItem>
+        </Show>
+        <GridItem area="main">
+          <Outlet context={context} />
+        </GridItem>
+      </Grid>
+    </>
   );
 };
 
