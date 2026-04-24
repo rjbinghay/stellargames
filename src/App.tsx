@@ -5,6 +5,7 @@ import HomePage from "./pages/HomePage";
 import GameDetailPage from "./pages/GameDetailPage";
 import RegisterPage from "./pages/RegisterPage";
 import LoginPage from "./pages/LoginPage";
+import appConfig from "./config/appConfig";
 
 const router = createBrowserRouter([
   {
@@ -21,7 +22,9 @@ const router = createBrowserRouter([
       { path: "/register", element: <RegisterPage /> },
     ],
   },
-]);
+], {
+  basename: appConfig.appBasePath,
+});
 
 function App() {
   return <RouterProvider router={router} />;
