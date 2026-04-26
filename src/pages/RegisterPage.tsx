@@ -2,16 +2,18 @@ import { useState } from "react";
 import {
   Box,
   Button,
+  Checkbox,
   FormControl,
   FormLabel,
   HStack,
   Heading,
   Input,
+  Link,
   Select,
   Text,
   VStack,
 } from "@chakra-ui/react";
-import { useNavigate } from "react-router-dom";
+import { Link as RouterLink, useNavigate } from "react-router-dom";
 import { AxiosError } from "axios";
 import { useAuth } from "../services/AuthContext";
 import { rotateStoredBackgroundImage } from "../utils/backgroundImage";
@@ -51,6 +53,7 @@ const RegisterPage = () => {
   });
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>,
@@ -62,6 +65,12 @@ const RegisterPage = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
+
+    if (!acceptedTerms) {
+      setError("You must agree to the Terms of Service and Privacy Policy.");
+      return;
+    }
+
     setIsLoading(true);
     try {
       await register({
@@ -184,6 +193,24 @@ const RegisterPage = () => {
               </HStack>
             </FormControl>
 
+            <Checkbox
+              isChecked={acceptedTerms}
+              onChange={(e) => setAcceptedTerms(e.target.checked)}
+              alignItems="flex-start"
+            >
+              <Text fontSize="sm">
+                I agree to the{" "}
+                <Link as={RouterLink} to="/terms" color="blue.300">
+                  Terms of Service
+                </Link>{" "}
+                and{" "}
+                <Link as={RouterLink} to="/privacy" color="blue.300">
+                  Privacy Policy
+                </Link>
+                .
+              </Text>
+            </Checkbox>
+
             {error && (
               <Text color="red.400" fontSize="sm" alignSelf="flex-start">
                 {error}
@@ -197,9 +224,17 @@ const RegisterPage = () => {
               mt={2}
               size="lg"
               isLoading={isLoading}
+              isDisabled={!acceptedTerms}
             >
               Sign Up
             </Button>
+
+            <Text fontSize="sm" color="gray.300">
+              Already have an account?{" "}
+              <Link as={RouterLink} to="/login" color="blue.300" fontWeight="semibold">
+                Sign in
+              </Link>
+            </Text>
           </VStack>
         </form>
       </Box>

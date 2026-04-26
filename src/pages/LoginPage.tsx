@@ -5,13 +5,15 @@ import {
   Checkbox,
   FormControl,
   Heading,
+  HStack,
   Input,
+  Link,
   Stack,
   Text,
   useColorModeValue,
 } from "@chakra-ui/react";
 import { useAuth } from "../services/AuthContext";
-import { useNavigate } from "react-router-dom";
+import { Link as RouterLink, useNavigate } from "react-router-dom";
 import { rotateStoredBackgroundImage } from "../utils/backgroundImage";
 
 const LoginPage = () => {
@@ -85,12 +87,17 @@ const LoginPage = () => {
                 {error}
               </Text>
             )}
-            <Checkbox
-              isChecked={rememberMe}
-              onChange={(e) => setRememberMe(e.target.checked)}
-            >
-              Remember me
-            </Checkbox>
+            <HStack justify="space-between" align="center">
+              <Checkbox
+                isChecked={rememberMe}
+                onChange={(e) => setRememberMe(e.target.checked)}
+              >
+                Remember me
+              </Checkbox>
+              <Link as={RouterLink} to="/forgot-password" color="blue.300" fontSize="sm">
+                Forgot password?
+              </Link>
+            </HStack>
             <Button
               type="submit"
               colorScheme="blue"
@@ -100,6 +107,12 @@ const LoginPage = () => {
             >
               Sign In
             </Button>
+            <Text fontSize="sm" color="gray.300" textAlign="center">
+              Don't have an account?{" "}
+              <Link as={RouterLink} to="/register" color="blue.300" fontWeight="semibold">
+                Sign up
+              </Link>
+            </Text>
           </Stack>
         </form>
       </Box>

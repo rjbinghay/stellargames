@@ -17,6 +17,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { GAME_DETAIL_BACKGROUND_OPACITY } from "../config/appConfig";
 import useGame from "../hooks/useGame";
 import { useEffect } from "react";
+import { addRecentlyViewedGame } from "../utils/recentlyViewed";
 
 interface FieldProps {
   label: string;
@@ -38,8 +39,16 @@ const GameDetailPage = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    window.scrollTo({ top: 0, left: 0, behavior: "auto" });
-  }, [id]);
+    if (!game) return;
+
+    addRecentlyViewedGame({
+      id: game.id,
+      name: game.name,
+      background_image: game.background_image,
+      released: game.released,
+      metacritic: game.metacritic,
+    });
+  }, [game]);
 
   if (isLoading)
     return (

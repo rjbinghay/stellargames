@@ -16,7 +16,7 @@ import GamePlatform from "./GamePlatform";
 import GameScore from "./GameScore";
 import getCroppedImageUrl from "../services/image-url";
 
-const MAX_PAGES = 5;
+const MAX_PAGES = 4; // Max number of media items (screenshots/movies) to cycle through on hover
 
 interface Prop {
   game: Game;
@@ -64,9 +64,7 @@ const GameCard = ({ game }: Prop) => {
         transform={isHovering ? "scale(1.03)" : undefined}
         transformOrigin="center top"
         transition="transform 0.15s ease-out, box-shadow 0.15s ease-out"
-        boxShadow={
-          isHovering ? "0 10px 25px rgba(0, 0, 0, 0.5)" : undefined
-        }
+        boxShadow={isHovering ? "0 10px 25px rgba(0, 0, 0, 0.5)" : undefined}
       >
         <Box
           position="relative"

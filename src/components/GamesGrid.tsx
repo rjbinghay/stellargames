@@ -11,18 +11,20 @@ interface Props {
 
 const INITIAL_SKELETON_COUNT = 20;
 const INITIAL_PAGE_SIZE = 20;
-const INCREMENTAL_PAGE_SIZE = 5;
+const INCREMENTAL_PAGE_SIZE = 12;
 const FIRST_INCREMENTAL_PAGE = 2;
 
 const GamesGrid = ({ gameQuery }: Props) => {
   const [games, setGames] = useState<Game[]>([]);
   const [page, setPage] = useState(1);
   const [isLoadingMorePending, setIsLoadingMorePending] = useState(false);
+  const [isAutoLoadWaiting, setIsAutoLoadWaiting] = useState(false);
   const pageSize = page === 1 ? INITIAL_PAGE_SIZE : INCREMENTAL_PAGE_SIZE;
   const { data, error, isLoading, next } = useGames(gameQuery, page, pageSize);
   const hasMore = next !== null;
   const isLoadingInitial = isLoading && page === 1 && games.length === 0;
   const isLoadingMore = page !== 1 && (isLoading || isLoadingMorePending);
+  const showLoadMoreSpinner = isLoadingMore || isAutoLoadWaiting;
 
   const sentinelRef = useRef<HTMLDivElement>(null);
   const pendingPageRef = useRef<number | null>(null);
@@ -30,6 +32,7 @@ const GamesGrid = ({ gameQuery }: Props) => {
   const isLoadingRef = useRef(isLoading);
   const isLoadingMorePendingRef = useRef(isLoadingMorePending);
   const hasMoreRef = useRef(hasMore);
+  const autoLoadTimerRef = useRef<number | null>(null);
   const queryKey = [
     gameQuery.genre?.id ?? "",
     gameQuery.platform?.id ?? "",
@@ -41,7 +44,10 @@ const GamesGrid = ({ gameQuery }: Props) => {
   hasMoreRef.current = hasMore;
 
   useEffect(() => {
+    if (autoLoadTimerRef.current) window.clearTimeout(autoLoadTimerRef.current);
+    autoLoadTimerRef.current = null;
     pendingPageRef.current = 1;
+    setIsAutoLoadWaiting(false);
     setIsLoadingMorePending(false);
     setGames([]);
     setPage(1);
@@ -63,14 +69,8 @@ const GamesGrid = ({ gameQuery }: Props) => {
       return;
     }
 
-    setIsLoadingMorePending(true);
-
-    const timerId = window.setTimeout(() => {
-      setGames((prev) => [...prev, ...data]);
-      setIsLoadingMorePending(false);
-    }, 1000);
-
-    return () => window.clearTimeout(timerId);
+    setGames((prev) => [...prev, ...data]);
+    setIsLoadingMorePending(false);
   }, [data, page, isLoading]);
 
   const loadMore = () => {
@@ -80,6 +80,9 @@ const GamesGrid = ({ gameQuery }: Props) => {
       !hasMoreRef.current
     )
       return;
+    if (autoLoadTimerRef.current) window.clearTimeout(autoLoadTimerRef.current);
+    autoLoadTimerRef.current = null;
+    setIsAutoLoadWaiting(false);
     setPage((currentPage) => {
       const nextPage =
         currentPage === 1 ? FIRST_INCREMENTAL_PAGE : currentPage + 1;
@@ -90,19 +93,34 @@ const GamesGrid = ({ gameQuery }: Props) => {
   };
 
   useEffect(() => {
-    if (!hasMore) return;
+    if (!hasMore || isLoadingMore) return;
     const el = sentinelRef.current;
     if (!el) return;
 
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries[0].isIntersecting) loadMore();
+        if (entries[0].isIntersecting) {
+          if (!autoLoadTimerRef.current) {
+            setIsAutoLoadWaiting(true);
+            autoLoadTimerRef.current = window.setTimeout(loadMore, 2000);
+          }
+          return;
+        }
       },
-      { rootMargin: "300px" },
+      { threshold: 0.6 },
     );
+
     observer.observe(el);
-    return () => observer.disconnect();
-  }, [hasMore, games.length]);
+
+    return () => {
+      observer.disconnect();
+      if (autoLoadTimerRef.current) {
+        window.clearTimeout(autoLoadTimerRef.current);
+        autoLoadTimerRef.current = null;
+      }
+      setIsAutoLoadWaiting(false);
+    };
+  }, [hasMore, isLoadingMore, games.length]);
 
   const initialSkeletons = Array.from(
     { length: INITIAL_SKELETON_COUNT },
@@ -118,7 +136,7 @@ const GamesGrid = ({ gameQuery }: Props) => {
           sm: 1,
           md: 2,
           lg: 3,
-          xl: 5,
+          xl: 4,
         }}
         spacing={10}
         padding="20px"
@@ -129,12 +147,14 @@ const GamesGrid = ({ gameQuery }: Props) => {
           <GameCard game={game} key={game.id} />
         ))}
       </SimpleGrid>
-      {isLoadingMore && (
-        <Center paddingY={6}>
-          <Spinner size="xl" />
+      {showLoadMoreSpinner && (
+        <Center paddingY={8}>
+          <Spinner size="xl" thickness="4px" />
         </Center>
       )}
-      <Box ref={sentinelRef} height="1px" />
+      {hasMore && !isLoadingMore && (
+        <Box ref={sentinelRef} height="1px" />
+      )}
     </>
   );
 };

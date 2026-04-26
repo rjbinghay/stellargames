@@ -3,7 +3,8 @@ import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import NavBar from "../components/NavBar";
 import { AUTH_BACKGROUND_OPACITY, LAYOUT_WIDTH } from "../config/appConfig";
 import useRandomGameBackground from "../hooks/useRandomGameBackground";
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
+import SiteFooter from "../components/SiteFooter";
 
 const AuthLayout = () => {
   const navigate = useNavigate();
@@ -16,9 +17,15 @@ const AuthLayout = () => {
         ? "Sign In"
         : location.pathname === "/register"
           ? "Create Account"
-          : location.pathname === "/profile"
-            ? "Profile"
-            : "Authentication";
+          : location.pathname === "/forgot-password"
+            ? "Forgot Password"
+            : location.pathname === "/profile"
+              ? "Profile"
+              : location.pathname === "/terms"
+                ? "Terms of Service"
+                : location.pathname === "/privacy"
+                  ? "Privacy Policy"
+                  : "Authentication";
 
     document.title = `Stellar Games - ${pageTitle}`;
   }, [location.pathname]);
@@ -43,12 +50,15 @@ const AuthLayout = () => {
         width={{ base: "100%", lg: LAYOUT_WIDTH }}
         mx="auto"
       >
-        <Grid templateAreas={`"nav" "main"`} templateColumns="1fr">
+        <Grid templateAreas={`"nav" "main" "footer"`} templateColumns="1fr">
           <GridItem area="nav">
             <NavBar onSearch={() => navigate("/")} />
           </GridItem>
           <GridItem area="main">
             <Outlet />
+          </GridItem>
+          <GridItem area="footer">
+            <SiteFooter />
           </GridItem>
         </Grid>
       </Box>

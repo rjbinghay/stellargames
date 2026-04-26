@@ -3,6 +3,8 @@ import { useState, useEffect } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import NavBar from "../components/NavBar";
 import GenreList from "../components/GenreList";
+import SecondaryNav from "../components/SecondaryNav";
+import SiteFooter from "../components/SiteFooter";
 import { APP_BACKGROUND_OPACITY, LAYOUT_WIDTH } from "../config/appConfig";
 import useRandomGameBackground from "../hooks/useRandomGameBackground";
 import { GameQuery } from "../types";
@@ -21,6 +23,14 @@ const AppLayout = () => {
   const isGameDetailRoute = location.pathname.startsWith("/games/");
 
   const context: LayoutContext = { gameQuery, setGameQuery };
+  const topRatedSort = { value: "-rating", label: "Average Rating" };
+  const newReleasesSort = { value: "-released", label: "Release Date" };
+
+  const navigateHomeWithQuery = (query: GameQuery) => {
+    rotateStoredBackgroundImage("app");
+    setGameQuery(query);
+    navigate("/");
+  };
 
   useEffect(() => {
     const selectedParts = [
@@ -55,7 +65,10 @@ const AppLayout = () => {
         mx="auto"
       >
         <Grid
-          templateAreas={{ base: `"nav" "main"`, lg: `"nav nav" "aside main"` }}
+          templateAreas={{
+            base: `"nav" "menu" "main" "footer"`,
+            lg: `"nav nav" "menu menu" "aside main" "footer footer"`,
+          }}
           templateColumns={{ base: "1fr", lg: "230px 1fr" }}
         >
           <GridItem area="nav" position="relative" zIndex={2}>
@@ -65,6 +78,42 @@ const AppLayout = () => {
                 setGameQuery({ ...gameQuery, searchText });
                 navigate("/");
               }}
+            />
+          </GridItem>
+          <GridItem area="menu" position="relative" zIndex={2}>
+            <SecondaryNav
+              onHome={() =>
+                navigateHomeWithQuery({
+                  genre: null,
+                  platform: null,
+                  sortOrder: null,
+                  searchText: null,
+                })
+              }
+              onDiscover={() =>
+                navigateHomeWithQuery({
+                  genre: null,
+                  platform: null,
+                  sortOrder: { value: "-added", label: "Date added" },
+                  searchText: null,
+                })
+              }
+              onTopRated={() =>
+                navigateHomeWithQuery({
+                  genre: null,
+                  platform: null,
+                  sortOrder: topRatedSort,
+                  searchText: null,
+                })
+              }
+              onNewReleases={() =>
+                navigateHomeWithQuery({
+                  genre: null,
+                  platform: null,
+                  sortOrder: newReleasesSort,
+                  searchText: null,
+                })
+              }
             />
           </GridItem>
           <Show above="lg">
@@ -90,6 +139,9 @@ const AppLayout = () => {
           </Show>
           <GridItem area="main" position="relative" zIndex={1}>
             <Outlet context={context} />
+          </GridItem>
+          <GridItem area="footer" position="relative" zIndex={1}>
+            <SiteFooter />
           </GridItem>
         </Grid>
       </Box>

@@ -46,7 +46,7 @@ const NavBar = ({ onSearch }: Prop) => {
   return (
     <Grid
       templateColumns={{ base: "1fr", lg: "326px minmax(0, 1fr) auto" }}
-      alignItems="center"
+      alignItems={{ base: "center", lg: "end" }}
       gap={{ base: 3, lg: 10 }}
       paddingX={{ base: "10px", lg: 5 }}
       paddingY="25px"
@@ -92,6 +92,10 @@ const NavBar = ({ onSearch }: Prop) => {
         spacing={4}
         whiteSpace="nowrap"
         justifySelf={{ base: "center", lg: "end" }}
+        alignSelf={{ base: "center", lg: "end" }}
+        minH="40px"
+        alignItems={{ base: "center", lg: "flex-end" }}
+        pb={{ base: 0, lg: 1 }}
       >
         {user ? (
           <Menu>
@@ -127,16 +131,18 @@ const NavBar = ({ onSearch }: Prop) => {
             <Link
               fontWeight="medium"
               cursor="pointer"
+              fontFamily="orbitron, sans-serif"
               onClick={() => navigateToAuthPage("/login")}
             >
-              Sign In
+              SIGN IN
             </Link>
             <Link
               fontWeight="medium"
               cursor="pointer"
+              fontFamily="orbitron, sans-serif"
               onClick={() => navigateToAuthPage("/register")}
             >
-              Sign Up
+              SIGN UP
             </Link>
           </>
         )}
