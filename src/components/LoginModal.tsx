@@ -14,7 +14,7 @@ import {
   useColorModeValue,
 } from "@chakra-ui/react";
 import { FormEvent, useState } from "react";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../services/AuthContext";
 
 interface Props {
   isOpen: boolean;

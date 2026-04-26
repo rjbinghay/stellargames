@@ -6,4 +6,24 @@ const apiClient = axios.create({
   withCredentials: true,
 });
 
+export const apiRoutes = {
+  auth: {
+    refresh: "/auth/refresh",
+    logout: "/auth/logout",
+  },
+  users: {
+    me: "/users/me",
+    avatar: "/users/me/avatar",
+    password: "/users/me/password",
+    email: "/users/me/email",
+    login: "/users/login",
+    register: "/users/register",
+  },
+  stellar: {
+    games: "/stellar/games",
+    genres: "/stellar/genres",
+    gameDetails: (id: string) => `/stellar/game_details/${id}`,
+  },
+};
+
 export default apiClient;

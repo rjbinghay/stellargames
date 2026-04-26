@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useState } from "react";
 import { CanceledError } from "axios";
-import apiClient from "../services/apiClient";
+import apiClient, { apiRoutes } from "../services/apiClient";
 import { ShortScreenshot } from "./useGames";
 import {
   BackgroundScope,
@@ -27,7 +27,9 @@ const useRandomGameBackground = (
   scope: BackgroundScope,
   refreshKey?: string,
 ) => {
-  const [imageUrl, setImageUrl] = useState(() => getActiveBackgroundImage(scope));
+  const [imageUrl, setImageUrl] = useState(() =>
+    getActiveBackgroundImage(scope),
+  );
 
   useLayoutEffect(() => {
     const currentImage = getActiveBackgroundImage(scope);
@@ -64,7 +66,7 @@ const useRandomGameBackground = (
     const controller = new AbortController();
 
     apiClient
-      .get<BackgroundGame[]>("/rawg/games", {
+      .get<BackgroundGame[]>(apiRoutes.stellar.games, {
         signal: controller.signal,
       })
       .then(async (res) => {

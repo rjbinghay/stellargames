@@ -1,3 +1,8 @@
+export const AUTH_BACKGROUND_OPACITY = 0.02;
+export const APP_BACKGROUND_OPACITY = 0.02;
+export const GAME_DETAIL_BACKGROUND_OPACITY = 0.02;
+export const LAYOUT_WIDTH = "1440px";
+
 const trimTrailingSlash = (value: string) => value.replace(/\/+$/, "");
 const normalizeBasePath = (value: string) => {
   if (!value || value === "/") return "/";

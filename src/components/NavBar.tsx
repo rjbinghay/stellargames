@@ -1,18 +1,20 @@
 import {
+  Avatar,
+  Box,
+  Grid,
   HStack,
-  Image,
   Link,
   Menu,
   MenuButton,
   MenuItem,
   MenuList,
+  Text,
 } from "@chakra-ui/react";
 import { FiChevronDown } from "react-icons/fi";
 import { Link as RouterLink, useNavigate } from "react-router-dom";
-import logo from "../assets/logo.webp";
-import { useAuth } from "../context/AuthContext";
+import useAvatarUrl from "../hooks/useAvatarUrl";
+import { useAuth } from "../services/AuthContext";
 import { rotateStoredBackgroundImage } from "../utils/backgroundImage";
-import ColorModeSwitch from "./ColorModeSwitch";
 import InputSearchBox from "./InputSearchBox";
 
 interface Prop {
@@ -22,10 +24,18 @@ interface Prop {
 const NavBar = ({ onSearch }: Prop) => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  // const username = user?.email.split("@")[0] ?? "";
+  const username = user?.firstname;
+  const avatarUrl = useAvatarUrl(user?.avatar_updated_at);
 
   const navigateToAuthPage = (path: "/login" | "/register") => {
     rotateStoredBackgroundImage("auth");
     navigate(path);
+  };
+
+  const navigateToProfile = () => {
+    rotateStoredBackgroundImage("auth");
+    navigate("/profile");
   };
 
   const navigateHome = () => {
@@ -34,19 +44,55 @@ const NavBar = ({ onSearch }: Prop) => {
   };
 
   return (
-    <HStack justifyContent="space-between" padding="10px">
+    <Grid
+      templateColumns={{ base: "1fr", lg: "326px minmax(0, 1fr) auto" }}
+      alignItems="center"
+      gap={{ base: 3, lg: 10 }}
+      paddingX={{ base: "10px", lg: 5 }}
+      paddingY="25px"
+    >
       <Link
         as={RouterLink}
         to="/"
         display="inline-flex"
         alignItems="center"
+        justifySelf={{ base: "center", lg: "start" }}
         onClick={navigateHome}
+        _hover={{ textDecoration: "none" }}
       >
-        <Image src={logo} height="60px" width="auto" objectFit="contain" />
+        <Box lineHeight="1" display="flex" alignItems="baseline" gap={1}>
+          <Text
+            color="white"
+            fontFamily="'Orbitron', sans-serif"
+            fontWeight="800"
+            fontSize={{ base: "2xl", md: "3xl" }}
+            letterSpacing="0.16em"
+            lineHeight="1"
+          >
+            STELLAR
+          </Text>
+          <Text
+            color="whiteAlpha.700"
+            fontFamily="'Orbitron', sans-serif"
+            fontWeight="700"
+            fontSize={{ base: "sm", md: "md" }}
+            letterSpacing="0.16em"
+            lineHeight="1"
+          >
+            GAMES.com
+          </Text>
+        </Box>
       </Link>
-      <InputSearchBox onSearch={onSearch} />
-      <HStack spacing={4} whiteSpace="nowrap">
-        <ColorModeSwitch />
+
+      <Box width="100%" minW={0}>
+        <InputSearchBox onSearch={onSearch} />
+      </Box>
+
+      <HStack
+        spacing={4}
+        whiteSpace="nowrap"
+        justifySelf={{ base: "center", lg: "end" }}
+      >
         {user ? (
           <Menu>
             <MenuButton
@@ -55,10 +101,20 @@ const NavBar = ({ onSearch }: Prop) => {
               fontWeight="medium"
               _hover={{ textDecoration: "none" }}
             >
-              {user.firstName} <FiChevronDown style={{ display: "inline" }} />
+              <HStack spacing={2}>
+                <Avatar
+                  size="md"
+                  name={`${user.firstname} ${user.lastname}`}
+                  src={avatarUrl}
+                  fontFamily="orbtron, sans-serif"
+                  bgColor="orange.400"
+                />
+                <Text>{username}</Text>
+                <FiChevronDown />
+              </HStack>
             </MenuButton>
             <MenuList>
-              <MenuItem>Profile</MenuItem>
+              <MenuItem onClick={navigateToProfile}>Profile</MenuItem>
               <MenuItem>Favorites</MenuItem>
               <MenuItem>Wishlist</MenuItem>
               <MenuItem onClick={logout} color="red.400">
@@ -85,7 +141,7 @@ const NavBar = ({ onSearch }: Prop) => {
           </>
         )}
       </HStack>
-    </HStack>
+    </Grid>
   );
 };
 

@@ -2,7 +2,6 @@ import {
   Button,
   Menu,
   MenuButton,
-  MenuIcon,
   MenuItem,
   MenuList,
 } from "@chakra-ui/react";
@@ -11,7 +10,7 @@ import { BsChevronDown } from "react-icons/bs";
 import usePlatformList, { Platform } from "../hooks/usePlatformsList";
 
 interface Props {
-  onSelectPlatform: (platform: Platform) => void;
+  onSelectPlatform: (platform: Platform | null) => void;
   selectedPlatform: Platform | null;
 }
 
@@ -25,9 +24,14 @@ const PlatformSelector = ({ selectedPlatform, onSelectPlatform }: Props) => {
         {selectedPlatform?.name || "Platforms"}
       </MenuButton>
       <MenuList>
-        {data.map((data) => (
-          <MenuItem onClick={() => onSelectPlatform(data)} key={data.id}>
-            {data.name}
+        <MenuItem onClick={() => onSelectPlatform(null)}>All</MenuItem>
+
+        {data.map((platform) => (
+          <MenuItem
+            onClick={() => onSelectPlatform(platform)}
+            key={platform.id}
+          >
+            {platform.name}
           </MenuItem>
         ))}
       </MenuList>

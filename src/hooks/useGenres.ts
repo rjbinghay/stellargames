@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { CanceledError } from "axios";
-import apiClient from "../services/apiClient";
+import apiClient, { apiRoutes } from "../services/apiClient";
 
 export interface Genre {
   id: number;
@@ -19,7 +19,7 @@ const useGenres = () => {
     setError("");
 
     apiClient
-      .get<Genre[]>("/rawg/genres", { signal: controller.signal })
+      .get<Genre[]>(apiRoutes.stellar.genres, { signal: controller.signal })
       .then((response) => {
         setData(response.data);
         setIsLoading(false);

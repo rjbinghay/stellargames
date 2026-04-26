@@ -10,7 +10,7 @@ import {
   Text,
   useColorModeValue,
 } from "@chakra-ui/react";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../services/AuthContext";
 import { useNavigate } from "react-router-dom";
 import { rotateStoredBackgroundImage } from "../utils/backgroundImage";
 
@@ -44,9 +44,11 @@ const LoginPage = () => {
     <Box
       display="flex"
       justifyContent="center"
-      alignItems="center"
+      alignItems="flex-start"
       minHeight="calc(100vh - 80px)"
       px={4}
+      pt={{ base: 2, md: 4 }}
+      pb={8}
     >
       <Box w="full" maxW="400px">
         <Heading mb={8} textAlign="center" size="lg">

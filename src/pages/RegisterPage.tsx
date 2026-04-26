@@ -13,7 +13,7 @@ import {
 } from "@chakra-ui/react";
 import { useNavigate } from "react-router-dom";
 import { AxiosError } from "axios";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../services/AuthContext";
 import { rotateStoredBackgroundImage } from "../utils/backgroundImage";
 
 interface FormState {
@@ -87,9 +87,11 @@ const RegisterPage = () => {
     <Box
       display="flex"
       justifyContent="center"
-      alignItems="center"
+      alignItems="flex-start"
       minHeight="calc(100vh - 80px)"
       px={4}
+      pt={{ base: 2, md: 4 }}
+      pb={8}
     >
       <Box w="full" maxW="480px">
         <Heading mb={8} textAlign="center" size="lg">

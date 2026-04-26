@@ -1,9 +1,9 @@
 import { Box, Grid, GridItem, Show } from "@chakra-ui/react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import NavBar from "../components/NavBar";
 import GenreList from "../components/GenreList";
-import { APP_BACKGROUND_OPACITY } from "../config/background";
+import { APP_BACKGROUND_OPACITY, LAYOUT_WIDTH } from "../config/appConfig";
 import useRandomGameBackground from "../hooks/useRandomGameBackground";
 import { GameQuery } from "../types";
 import { rotateStoredBackgroundImage } from "../utils/backgroundImage";
@@ -22,6 +22,18 @@ const AppLayout = () => {
 
   const context: LayoutContext = { gameQuery, setGameQuery };
 
+  useEffect(() => {
+    const selectedParts = [
+      gameQuery.platform?.name,
+      gameQuery.genre?.name,
+      gameQuery.searchText ? `"${gameQuery.searchText}"` : null,
+    ].filter(Boolean);
+
+    document.title = selectedParts.length
+      ? `${selectedParts.join(" ")} Games`
+      : "Stellar Games";
+  }, [gameQuery]);
+
   return (
     <>
       {bgImage && !isGameDetailRoute && (
@@ -36,46 +48,51 @@ const AppLayout = () => {
           pointerEvents="none"
         />
       )}
-      <Grid
+      <Box
         position="relative"
         zIndex={1}
-        templateAreas={{ base: `"nav" "main"`, lg: `"nav nav" "aside main"` }}
-        templateColumns={{ base: "1fr", lg: "250px 1fr" }}
+        width={{ base: "100%", lg: LAYOUT_WIDTH }}
+        mx="auto"
       >
-        <GridItem area="nav" position="relative" zIndex={2}>
-          <NavBar
-            onSearch={(searchText) => {
-              rotateStoredBackgroundImage("app");
-              setGameQuery({ ...gameQuery, searchText });
-              navigate("/");
-            }}
-          />
-        </GridItem>
-        <Show above="lg">
-          <GridItem area="aside" paddingX={5} position="relative" zIndex={2}>
-            <Box
-              position="sticky"
-              top={4}
-              padding={4}
-              borderRadius="md"
-              bg="blackAlpha.200"
-              boxShadow="md"
-            >
-              <GenreList
-                selectedGenre={gameQuery.genre}
-                onSelectGenre={(genre) => {
-                  rotateStoredBackgroundImage("app");
-                  setGameQuery({ ...gameQuery, genre });
-                  navigate("/");
-                }}
-              />
-            </Box>
+        <Grid
+          templateAreas={{ base: `"nav" "main"`, lg: `"nav nav" "aside main"` }}
+          templateColumns={{ base: "1fr", lg: "230px 1fr" }}
+        >
+          <GridItem area="nav" position="relative" zIndex={2}>
+            <NavBar
+              onSearch={(searchText) => {
+                rotateStoredBackgroundImage("app");
+                setGameQuery({ ...gameQuery, searchText });
+                navigate("/");
+              }}
+            />
           </GridItem>
-        </Show>
-        <GridItem area="main" position="relative" zIndex={1}>
-          <Outlet context={context} />
-        </GridItem>
-      </Grid>
+          <Show above="lg">
+            <GridItem area="aside" paddingX={5} position="relative" zIndex={2}>
+              <Box
+                position="sticky"
+                top={4}
+                padding={0}
+                borderRadius="md"
+                bg="blackAlpha.200"
+                boxShadow="md"
+              >
+                <GenreList
+                  selectedGenre={gameQuery.genre}
+                  onSelectGenre={(genre) => {
+                    rotateStoredBackgroundImage("app");
+                    setGameQuery({ ...gameQuery, genre });
+                    navigate("/");
+                  }}
+                />
+              </Box>
+            </GridItem>
+          </Show>
+          <GridItem area="main" position="relative" zIndex={1}>
+            <Outlet context={context} />
+          </GridItem>
+        </Grid>
+      </Box>
     </>
   );
 };

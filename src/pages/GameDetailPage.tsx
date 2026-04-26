@@ -14,8 +14,9 @@ import {
   WrapItem,
 } from "@chakra-ui/react";
 import { useNavigate, useParams } from "react-router-dom";
-import { GAME_DETAIL_BACKGROUND_OPACITY } from "../config/background";
+import { GAME_DETAIL_BACKGROUND_OPACITY } from "../config/appConfig";
 import useGame from "../hooks/useGame";
+import { useEffect } from "react";
 
 interface FieldProps {
   label: string;
@@ -35,6 +36,10 @@ const GameDetailPage = () => {
   const { id } = useParams<{ id: string }>();
   const { game, error, isLoading } = useGame(id);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+  }, [id]);
 
   if (isLoading)
     return (
@@ -153,7 +158,10 @@ const GameDetailPage = () => {
             {(() => {
               const platformsWithReqs = (game.platforms ?? []).filter((p) => {
                 const requirements = p.requirements_en ?? p.requirements;
-                return requirements && (requirements.minimum || requirements.recommended);
+                return (
+                  requirements &&
+                  (requirements.minimum || requirements.recommended)
+                );
               });
 
               if (platformsWithReqs.length === 0) return null;
@@ -189,7 +197,10 @@ const GameDetailPage = () => {
                                 Minimum
                               </Text>
                               <Text fontSize="sm" whiteSpace="pre-line">
-                                {requirements.minimum.replace(/^Minimum:\s*/i, "")}
+                                {requirements.minimum.replace(
+                                  /^Minimum:\s*/i,
+                                  "",
+                                )}
                               </Text>
                             </Box>
                           )}

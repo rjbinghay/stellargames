@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { CanceledError } from "axios";
-import apiClient from "../services/apiClient";
+import apiClient, { apiRoutes } from "../services/apiClient";
 
 export interface Platform {
   id: number;
@@ -27,7 +27,9 @@ const usePlatformList = () => {
     setError("");
 
     apiClient
-      .get<GameWithPlatforms[]>("/rawg/games", { signal: controller.signal })
+      .get<GameWithPlatforms[]>(apiRoutes.stellar.games, {
+        signal: controller.signal,
+      })
       .then((response) => {
         const platformMap = new Map<number, Platform>();
 

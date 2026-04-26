@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import apiClient from "../services/apiClient";
+import apiClient, { apiRoutes } from "../services/apiClient";
 import { CanceledError } from "axios";
 import { Game } from "./useGames";
 
@@ -57,7 +57,9 @@ const useGame = (id: string | undefined) => {
     setGame(null);
 
     apiClient
-      .get<GameDetail>(`/rawg/game_details/${id}`, { signal: controller.signal })
+      .get<GameDetail>(apiRoutes.stellar.gameDetails(id), {
+        signal: controller.signal,
+      })
       .then((res) => {
         setGame(res.data);
         setIsLoading(false);

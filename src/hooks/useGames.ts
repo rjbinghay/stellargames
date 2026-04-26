@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { CanceledError } from "axios";
 import { GameQuery } from "../types";
-import apiClient from "../services/apiClient";
+import apiClient, { apiRoutes } from "../services/apiClient";
 
 export interface ParentPlatform {
   id: number;
@@ -84,7 +84,7 @@ const useGames = (gameQuery: GameQuery, page: number, pageSize: number) => {
     setError("");
 
     apiClient
-      .get<Game[]>("/rawg/games", { signal: controller.signal })
+      .get<Game[]>(apiRoutes.stellar.games, { signal: controller.signal })
       .then((response) => {
         setAllGames(response.data);
         setIsLoading(false);
