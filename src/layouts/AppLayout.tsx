@@ -32,6 +32,12 @@ const AppLayout = () => {
     navigate("/");
   };
 
+  const selectGenre = (genre: GameQuery["genre"]) => {
+    rotateStoredBackgroundImage("app");
+    setGameQuery({ ...gameQuery, genre });
+    if (location.pathname !== "/recently-viewed") navigate("/");
+  };
+
   useEffect(() => {
     const selectedParts = [
       gameQuery.platform?.name,
@@ -66,13 +72,51 @@ const AppLayout = () => {
       >
         <Grid
           templateAreas={{
-            base: `"nav" "menu" "main" "footer"`,
-            lg: `"nav nav" "menu menu" "aside main" "footer footer"`,
+            base: `"nav" "main" "footer"`,
+            lg: `"nav" "main" "footer"`,
           }}
-          templateColumns={{ base: "1fr", lg: "230px 1fr" }}
+          templateColumns="1fr"
         >
           <GridItem area="nav" position="relative" zIndex={2}>
             <NavBar
+              secondaryNav={
+                <SecondaryNav
+                  onHome={() =>
+                    navigateHomeWithQuery({
+                      genre: null,
+                      platform: null,
+                      sortOrder: null,
+                      searchText: null,
+                    })
+                  }
+                  selectedGenre={gameQuery.genre}
+                  onSelectGenre={selectGenre}
+                  onDiscover={() =>
+                    navigateHomeWithQuery({
+                      genre: null,
+                      platform: null,
+                      sortOrder: { value: "-added", label: "Date added" },
+                      searchText: null,
+                    })
+                  }
+                  onTopRated={() =>
+                    navigateHomeWithQuery({
+                      genre: null,
+                      platform: null,
+                      sortOrder: topRatedSort,
+                      searchText: null,
+                    })
+                  }
+                  onNewReleases={() =>
+                    navigateHomeWithQuery({
+                      genre: null,
+                      platform: null,
+                      sortOrder: newReleasesSort,
+                      searchText: null,
+                    })
+                  }
+                />
+              }
               onSearch={(searchText) => {
                 rotateStoredBackgroundImage("app");
                 setGameQuery({ ...gameQuery, searchText });
@@ -80,7 +124,7 @@ const AppLayout = () => {
               }}
             />
           </GridItem>
-          <GridItem area="menu" position="relative" zIndex={2}>
+          {/* <GridItem area="menu" position="relative" zIndex={2}>
             <SecondaryNav
               onHome={() =>
                 navigateHomeWithQuery({
@@ -115,8 +159,8 @@ const AppLayout = () => {
                 })
               }
             />
-          </GridItem>
-          <Show above="lg">
+          </GridItem> */}
+          {/* <Show above="lg">
             <GridItem area="aside" paddingX={5} position="relative" zIndex={2}>
               <Box
                 position="sticky"
@@ -128,15 +172,11 @@ const AppLayout = () => {
               >
                 <GenreList
                   selectedGenre={gameQuery.genre}
-                  onSelectGenre={(genre) => {
-                    rotateStoredBackgroundImage("app");
-                    setGameQuery({ ...gameQuery, genre });
-                    navigate("/");
-                  }}
+                  onSelectGenre={selectGenre}
                 />
               </Box>
             </GridItem>
-          </Show>
+          </Show> */}
           <GridItem area="main" position="relative" zIndex={1}>
             <Outlet context={context} />
           </GridItem>

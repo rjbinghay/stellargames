@@ -1,9 +1,14 @@
+import { Genre, ParentPlatform, ShortScreenshot } from "../hooks/useGames";
+
 export interface RecentlyViewedGame {
   id: number;
   name: string;
   background_image: string;
   released?: string;
   metacritic?: number;
+  genres?: Genre[];
+  parent_platforms?: { platform: ParentPlatform }[];
+  short_screenshots?: ShortScreenshot[];
 }
 
 const RECENTLY_VIEWED_KEY = "stellar_recently_viewed_games";

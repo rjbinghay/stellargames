@@ -21,6 +21,7 @@ export const apiRoutes = {
   },
   stellar: {
     games: "/stellar/games",
+    gameSearch: "/stellar/games/search",
     genres: "/stellar/genres",
     gameDetails: (id: string) => `/stellar/game_details/${id}`,
   },

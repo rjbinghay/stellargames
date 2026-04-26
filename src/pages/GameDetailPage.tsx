@@ -47,6 +47,9 @@ const GameDetailPage = () => {
       background_image: game.background_image,
       released: game.released,
       metacritic: game.metacritic,
+      genres: game.genres,
+      parent_platforms: game.parent_platforms,
+      short_screenshots: game.short_screenshots,
     });
   }, [game]);
 
