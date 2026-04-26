@@ -1,22 +1,41 @@
-import { Box, Button, Heading, Stack, Text } from "@chakra-ui/react";
-import { useNavigate } from "react-router-dom";
+import { HStack } from "@chakra-ui/react";
+import { useState } from "react";
+import { useOutletContext } from "react-router-dom";
+import GameHeading from "../components/GameHeading";
+import PlatformSelector from "../components/PlatformSelector";
+import SortSelector, { SortOrder } from "../components/SortSelector";
+import WishlistGames from "../components/WishlistGames";
+import { Platform } from "../hooks/usePlatformsList";
+import { LayoutContext } from "../layouts/AppLayout";
 
 const WishlistPage = () => {
-  const navigate = useNavigate();
+  const { gameQuery } = useOutletContext<LayoutContext>();
+  const [platform, setPlatform] = useState<Platform | null>(null);
+  const [sortOrder, setSortOrder] = useState<SortOrder | null>(null);
 
   return (
-    <Box px={5} py={8}>
-      <Stack spacing={4} maxW="720px">
-        <Heading size="lg">Wishlist</Heading>
-        <Text color="gray.300">
-          Games you save for later will appear here. This page is ready for the
-          next step: adding a wishlist button to each game card and detail page.
-        </Text>
-        <Button alignSelf="flex-start" colorScheme="blue" onClick={() => navigate("/")}>
-          Browse Games
-        </Button>
-      </Stack>
-    </Box>
+    <>
+      <GameHeading
+        gameQuery={{ ...gameQuery, platform }}
+        prefix="Wishlist"
+        suffix=""
+      />
+      <HStack paddingLeft={5} spacing={5} marginBottom={2}>
+        <PlatformSelector
+          selectedPlatform={platform}
+          onSelectPlatform={setPlatform}
+        />
+        <SortSelector
+          currentSortOrder={sortOrder}
+          onSelectedSort={setSortOrder}
+        />
+      </HStack>
+      <WishlistGames
+        gameQuery={gameQuery}
+        platform={platform}
+        sortOrder={sortOrder}
+      />
+    </>
   );
 };
 

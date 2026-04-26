@@ -14,6 +14,8 @@ export const apiRoutes = {
   users: {
     me: "/users/me",
     avatar: "/users/me/avatar",
+    wishlist: "/users/me/wishlist",
+    wishlistItem: (gameId: number) => `/users/me/wishlist/${gameId}`,
     password: "/users/me/password",
     email: "/users/me/email",
     login: "/users/login",

@@ -3,38 +3,26 @@ import {
   Box,
   Grid,
   HStack,
-  IconButton,
   Link,
   Menu,
   MenuButton,
   MenuItem,
   MenuList,
-  Modal,
-  ModalBody,
-  ModalCloseButton,
-  ModalContent,
-  ModalHeader,
-  ModalOverlay,
   Text,
-  useDisclosure,
 } from "@chakra-ui/react";
 import { ReactNode } from "react";
-import { BsSearch } from "react-icons/bs";
 import { FiChevronDown } from "react-icons/fi";
 import { Link as RouterLink, useNavigate } from "react-router-dom";
 import useAvatarUrl from "../hooks/useAvatarUrl";
 import { useAuth } from "../services/AuthContext";
 import { rotateStoredBackgroundImage } from "../utils/backgroundImage";
-import LiveGameSearchBox from "./LiveGameSearchBox";
 
 interface Prop {
-  onSearch: (searchString: string) => void;
   secondaryNav?: ReactNode;
 }
 
-const NavBar = ({ onSearch, secondaryNav }: Prop) => {
+const NavBar = ({ secondaryNav }: Prop) => {
   const { user, logout } = useAuth();
-  const searchModal = useDisclosure();
   const navigate = useNavigate();
   // const username = user?.email.split("@")[0] ?? "";
   const username = user?.firstname;
@@ -53,11 +41,6 @@ const NavBar = ({ onSearch, secondaryNav }: Prop) => {
   const navigateHome = () => {
     rotateStoredBackgroundImage("app");
     navigate("/");
-  };
-
-  const handleSearch = (searchString: string) => {
-    searchModal.onClose();
-    onSearch(searchString);
   };
 
   return (
@@ -106,13 +89,6 @@ const NavBar = ({ onSearch, secondaryNav }: Prop) => {
           {secondaryNav}
           {/* <InputSearchBox onSearch={onSearch} /> */}
         </Box>
-        <IconButton
-          aria-label="Search games"
-          icon={<BsSearch />}
-          size="sm"
-          variant="ghost"
-          onClick={searchModal.onOpen}
-        />
       </HStack>
 
       <HStack
@@ -123,7 +99,7 @@ const NavBar = ({ onSearch, secondaryNav }: Prop) => {
         alignItems={{ base: "center", lg: "flex-end" }}
         pb={{ base: 0, lg: 0.2 }}
       >
-        {user ? (
+        {/* {user ? (
           <Menu>
             <MenuButton
               as={Link}
@@ -171,25 +147,8 @@ const NavBar = ({ onSearch, secondaryNav }: Prop) => {
               Sign up
             </Link>
           </>
-        )}
+        )} */}
       </HStack>
-      <Modal
-        isOpen={searchModal.isOpen}
-        onClose={searchModal.onClose}
-        isCentered
-      >
-        <ModalOverlay />
-        <ModalContent bg="gray.900">
-          <ModalHeader>Search Games</ModalHeader>
-          <ModalCloseButton />
-          <ModalBody pb={6}>
-            <LiveGameSearchBox
-              onSearch={handleSearch}
-              onSelect={searchModal.onClose}
-            />
-          </ModalBody>
-        </ModalContent>
-      </Modal>
     </Grid>
   );
 };

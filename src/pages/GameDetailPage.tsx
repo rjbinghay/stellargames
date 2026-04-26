@@ -16,8 +16,12 @@ import {
 import { useNavigate, useParams } from "react-router-dom";
 import { GAME_DETAIL_BACKGROUND_OPACITY } from "../config/appConfig";
 import useGame from "../hooks/useGame";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { addRecentlyViewedGame } from "../utils/recentlyViewed";
+import { FaHeart, FaRegHeart } from "react-icons/fa";
+import { isWishlistedGame, toggleWishlistGame } from "../utils/wishlist";
+import { useAuth } from "../services/AuthContext";
+import { rotateStoredBackgroundImage } from "../utils/backgroundImage";
 
 interface FieldProps {
   label: string;
@@ -36,7 +40,10 @@ const Field = ({ label, children }: FieldProps) => (
 const GameDetailPage = () => {
   const { id } = useParams<{ id: string }>();
   const { game, error, isLoading } = useGame(id);
+  const { user } = useAuth();
   const navigate = useNavigate();
+  const [isWishlisted, setIsWishlisted] = useState(false);
+  const [isWishlistSaving, setIsWishlistSaving] = useState(false);
 
   useEffect(() => {
     if (!game) return;
@@ -51,7 +58,32 @@ const GameDetailPage = () => {
       parent_platforms: game.parent_platforms,
       short_screenshots: game.short_screenshots,
     });
-  }, [game]);
+    if (!user) {
+      setIsWishlisted(false);
+      return;
+    }
+
+    isWishlistedGame(game.id)
+      .then(setIsWishlisted)
+      .catch(() => setIsWishlisted(false));
+  }, [game, user]);
+
+  const toggleWishlist = async () => {
+    if (!game) return;
+
+    if (!user) {
+      rotateStoredBackgroundImage("auth");
+      navigate("/login");
+      return;
+    }
+
+    setIsWishlistSaving(true);
+    try {
+      setIsWishlisted(await toggleWishlistGame(game));
+    } finally {
+      setIsWishlistSaving(false);
+    }
+  };
 
   if (isLoading)
     return (
@@ -149,6 +181,17 @@ const GameDetailPage = () => {
               </Field>
               <Field label="ESRB">{game.esrb_rating?.name ?? "-"}</Field>
             </SimpleGrid>
+
+            <Button
+              mt={6}
+              leftIcon={isWishlisted ? <FaHeart /> : <FaRegHeart />}
+              colorScheme={isWishlisted ? "red" : "blue"}
+              variant={isWishlisted ? "solid" : "outline"}
+              isLoading={isWishlistSaving}
+              onClick={toggleWishlist}
+            >
+              {isWishlisted ? "Remove from Wishlist" : "Add to Wishlist"}
+            </Button>
 
             {game.website && (
               <Stack mt={6}>

@@ -1,15 +1,28 @@
 import { Box, Grid, GridItem } from "@chakra-ui/react";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import NavBar from "../components/NavBar";
+import SecondaryNav from "../components/SecondaryNav";
 import { AUTH_BACKGROUND_OPACITY, LAYOUT_WIDTH } from "../config/appConfig";
+import { Genre } from "../hooks/useGenres";
 import useRandomGameBackground from "../hooks/useRandomGameBackground";
 import { useEffect } from "react";
 import SiteFooter from "../components/SiteFooter";
+import { rotateStoredBackgroundImage } from "../utils/backgroundImage";
 
 const AuthLayout = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const bgImage = useRandomGameBackground("auth", location.pathname);
+
+  const navigateHome = () => {
+    rotateStoredBackgroundImage("app");
+    navigate("/");
+  };
+
+  const navigateHomeWithGenre = (genre: Genre) => {
+    rotateStoredBackgroundImage("app");
+    navigate(`/genre/${genre.slug ?? genre.id}`);
+  };
 
   useEffect(() => {
     const pageTitle =
@@ -52,7 +65,19 @@ const AuthLayout = () => {
       >
         <Grid templateAreas={`"nav" "main" "footer"`} templateColumns="1fr">
           <GridItem area="nav">
-            <NavBar onSearch={() => navigate("/")} />
+            <NavBar
+              secondaryNav={
+                <SecondaryNav
+                  onHome={navigateHome}
+                  selectedGenre={null}
+                  onSelectGenre={navigateHomeWithGenre}
+                  onDiscover={navigateHome}
+                  onTopRated={navigateHome}
+                  onNewReleases={navigateHome}
+                  onSearch={navigateHome}
+                />
+              }
+            />
           </GridItem>
           <GridItem area="main">
             <Outlet />

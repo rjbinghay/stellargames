@@ -1,11 +1,12 @@
 import { Box, Grid, GridItem, Show } from "@chakra-ui/react";
 import { useState, useEffect } from "react";
-import { Outlet, useLocation, useNavigate } from "react-router-dom";
+import { Outlet, useLocation, useNavigate, useParams } from "react-router-dom";
 import NavBar from "../components/NavBar";
 import GenreList from "../components/GenreList";
 import SecondaryNav from "../components/SecondaryNav";
 import SiteFooter from "../components/SiteFooter";
 import { APP_BACKGROUND_OPACITY, LAYOUT_WIDTH } from "../config/appConfig";
+import useGenres from "../hooks/useGenres";
 import useRandomGameBackground from "../hooks/useRandomGameBackground";
 import { GameQuery } from "../types";
 import { rotateStoredBackgroundImage } from "../utils/backgroundImage";
@@ -19,6 +20,8 @@ const AppLayout = () => {
   const [gameQuery, setGameQuery] = useState<GameQuery>({} as GameQuery);
   const navigate = useNavigate();
   const location = useLocation();
+  const { genreSlug } = useParams();
+  const { data: genres } = useGenres();
   const bgImage = useRandomGameBackground("app", location.pathname);
   const isGameDetailRoute = location.pathname.startsWith("/games/");
 
@@ -34,9 +37,31 @@ const AppLayout = () => {
 
   const selectGenre = (genre: GameQuery["genre"]) => {
     rotateStoredBackgroundImage("app");
-    setGameQuery({ ...gameQuery, genre });
-    if (location.pathname !== "/recently-viewed") navigate("/");
+    setGameQuery((currentQuery) => ({ ...currentQuery, genre }));
+    if (genre) navigate(`/genre/${genre.slug ?? genre.id}`);
   };
+
+  useEffect(() => {
+    if (!genreSlug) {
+      setGameQuery((currentQuery) =>
+        currentQuery.genre ? { ...currentQuery, genre: null } : currentQuery,
+      );
+      return;
+    }
+
+    const selectedGenre = genres.find(
+      (genre) =>
+        genre.slug === genreSlug || String(genre.id) === genreSlug,
+    );
+
+    if (selectedGenre) {
+      setGameQuery((currentQuery) =>
+        selectedGenre.id !== currentQuery.genre?.id
+          ? { ...currentQuery, genre: selectedGenre }
+          : currentQuery,
+      );
+    }
+  }, [genres, genreSlug]);
 
   useEffect(() => {
     const selectedParts = [
@@ -115,13 +140,16 @@ const AppLayout = () => {
                       searchText: null,
                     })
                   }
+                  onSearch={(searchText) => {
+                    rotateStoredBackgroundImage("app");
+                    setGameQuery((currentQuery) => ({
+                      ...currentQuery,
+                      searchText,
+                    }));
+                    navigate("/");
+                  }}
                 />
               }
-              onSearch={(searchText) => {
-                rotateStoredBackgroundImage("app");
-                setGameQuery({ ...gameQuery, searchText });
-                navigate("/");
-              }}
             />
           </GridItem>
           {/* <GridItem area="menu" position="relative" zIndex={2}>

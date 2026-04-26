@@ -9,6 +9,7 @@ import {
 } from "react";
 import { AxiosError, InternalAxiosRequestConfig } from "axios";
 import apiClient, { apiRoutes } from "./apiClient";
+import { clearWishlistCache } from "../utils/wishlist";
 
 interface User {
   id: string;
@@ -168,6 +169,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       await apiClient.post(apiRoutes.auth.logout);
     } finally {
       setUser(null);
+      clearWishlistCache();
       localStorage.removeItem(AUTH_SESSION_KEY);
     }
   }, []);

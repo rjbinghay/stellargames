@@ -1,11 +1,24 @@
-import { Box, Heading, HStack, Image, Stack, Text } from "@chakra-ui/react";
-import { ReactNode, useState } from "react";
-import { Link as RouterLink } from "react-router-dom";
+import {
+  Box,
+  Heading,
+  HStack,
+  IconButton,
+  Image,
+  Stack,
+  Text,
+  Tooltip,
+} from "@chakra-ui/react";
+import { ReactNode, useEffect, useState } from "react";
+import { FaHeart, FaRegHeart } from "react-icons/fa";
+import { Link as RouterLink, useNavigate } from "react-router-dom";
 import getCroppedImageUrl from "../services/image-url";
+import { useAuth } from "../services/AuthContext";
 import {
   addRecentlyViewedGame,
   RecentlyViewedGame,
 } from "../utils/recentlyViewed";
+import { isWishlistedGame, toggleWishlistGame } from "../utils/wishlist";
+import { rotateStoredBackgroundImage } from "../utils/backgroundImage";
 import GamePlatform from "./GamePlatform";
 import GameScore from "./GameScore";
 
@@ -17,13 +30,7 @@ interface Props {
 
 type MediaItem = { key: string; imageSrc: string };
 
-const DetailRow = ({
-  label,
-  value,
-}: {
-  label: string;
-  value: ReactNode;
-}) => (
+const DetailRow = ({ label, value }: { label: string; value: ReactNode }) => (
   <HStack align="start" justify="space-between" spacing={3}>
     <Text color="gray.400" flexShrink={0} fontSize="xs" fontWeight="semibold">
       {label}
@@ -35,8 +42,12 @@ const DetailRow = ({
 );
 
 const GameCard = ({ game }: Props) => {
+  const { user } = useAuth();
+  const navigate = useNavigate();
   const [isHovering, setIsHovering] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [isWishlisted, setIsWishlisted] = useState(false);
+  const [isWishlistSaving, setIsWishlistSaving] = useState(false);
   const mediaItems: MediaItem[] = (game.short_screenshots ?? [])
     .slice(0, MAX_HOVER_IMAGES)
     .map((screenshot) => ({
@@ -50,6 +61,27 @@ const GameCard = ({ game }: Props) => {
       ? game.genres.map((genre) => genre.name).join(", ")
       : "-";
 
+  useEffect(() => {
+    let isMounted = true;
+
+    if (!user) {
+      setIsWishlisted(false);
+      return;
+    }
+
+    isWishlistedGame(game.id)
+      .then((result) => {
+        if (isMounted) setIsWishlisted(result);
+      })
+      .catch(() => {
+        if (isMounted) setIsWishlisted(false);
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, [game.id, user]);
+
   const rememberGame = () => {
     addRecentlyViewedGame({
       id: game.id,
@@ -61,6 +93,24 @@ const GameCard = ({ game }: Props) => {
       parent_platforms: game.parent_platforms,
       short_screenshots: game.short_screenshots,
     });
+  };
+
+  const toggleWishlist = async (event: React.MouseEvent) => {
+    event.preventDefault();
+    event.stopPropagation();
+
+    if (!user) {
+      rotateStoredBackgroundImage("auth");
+      navigate("/login");
+      return;
+    }
+
+    setIsWishlistSaving(true);
+    try {
+      setIsWishlisted(await toggleWishlistGame(game));
+    } finally {
+      setIsWishlistSaving(false);
+    }
   };
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -87,6 +137,7 @@ const GameCard = ({ game }: Props) => {
       borderWidth="1px"
       borderColor="whiteAlpha.200"
       bg="blackAlpha.300"
+      position="relative"
       onClick={rememberGame}
       _hover={{
         bg: "blackAlpha.400",
@@ -94,6 +145,24 @@ const GameCard = ({ game }: Props) => {
         textDecoration: "none",
       }}
     >
+      <Tooltip
+        label={isWishlisted ? "Remove from wishlist" : "Add to wishlist"}
+      >
+        <IconButton
+          aria-label={isWishlisted ? "Remove from wishlist" : "Add to wishlist"}
+          icon={isWishlisted ? <FaHeart /> : <FaRegHeart />}
+          position="absolute"
+          top={2}
+          right={2}
+          zIndex={2}
+          size="md"
+          colorScheme={isWishlisted ? "red" : undefined}
+          variant={isWishlisted ? "solid" : "ghost"}
+          bg={isWishlisted ? undefined : "blackAlpha.600"}
+          isLoading={isWishlistSaving}
+          onClick={toggleWishlist}
+        />
+      </Tooltip>
       <Box
         position="relative"
         onMouseEnter={() => setIsHovering(true)}
